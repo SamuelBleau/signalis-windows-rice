@@ -6,6 +6,7 @@ Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/). Ver
 
 ### Ajouté
 
+- Hook Claude Code et contrôle CI : aucun commit signé ou co-signé par un assistant.
 - Tests Pester (jetons, build, manifestes) et CI GitHub sur Windows.
 
 ### Modifié

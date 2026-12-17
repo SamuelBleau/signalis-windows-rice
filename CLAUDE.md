@@ -21,6 +21,15 @@ Rice Windows 11 inspiré de SIGNALIS (« Interface Replika »). Stack : GlazeWM 
 
 Messages en anglais, sur une ligne : `<type>: <short description>`, en minuscules, à l'impératif, sans point final. Aucune ligne `Co-Authored-By` ni autre mention d'assistant.
 
+**Auteur obligatoire : `SamuelBleau <145371498+SamuelBleau@users.noreply.github.com>`.** Dans un nouveau clone, avant le premier commit :
+
+```sh
+git config user.name "SamuelBleau"
+git config user.email "145371498+SamuelBleau@users.noreply.github.com"
+```
+
+Le hook `.claude/hooks/check-git-identity.sh` refuse tout commit ou push qui ne respecte pas ces règles, et la CI échoue si un commit poussé est signé ou co-signé par un assistant.
+
 | Type | Usage |
 | --- | --- |
 | `feat` | Nouvelle fonctionnalité ou évolution visible (module, composant, jeton…) |

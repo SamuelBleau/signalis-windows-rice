@@ -10,6 +10,18 @@ jobs:
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Auteur des commits (aucune mention d'assistant)
+        if: github.event_name == 'push'
+        shell: bash
+        run: |
+          before='${{ github.event.before }}'
+          range="$before..${{ github.sha }}"
+          git cat-file -e "$before" 2>/dev/null || range="${{ github.sha }}~1..${{ github.sha }}"
+          bad=$(git log "$range" --format='%h %an <%ae> %cn <%ce>%n%b' | grep -iE 'Co-Authored-By|Claude-Session|noreply@anthropic\.com|^[0-9a-f]+ .*(Claude|anthropic)' || true)
+          if [ -n "$bad" ]; then echo "Commits signés par un assistant :"; echo "$bad"; exit 1; fi
 
       - name: Tests Pester (Windows PowerShell 5.1)
         shell: powershell
