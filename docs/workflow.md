@@ -50,8 +50,18 @@ Un nouveau type de réglage système (comme `taskbar-autohide`) se code dans `sc
 
 ## Tester
 
-Il n'y a pas de suite de tests automatique. Avant de publier une modification :
+Les tests Pester couvrent les jetons, le build et les manifestes de modules :
 
+```powershell
+Install-Module Pester -MinimumVersion 5.5 -Scope CurrentUser   # une seule fois
+Invoke-Pester .\tests
+```
+
+À chaque push, la CI GitHub (`.github/workflows/ci.yml`) les relance sur Windows, avec PSScriptAnalyzer, le build, et la vérification des YAML et du JavaScript générés.
+
+Avant de publier une modification :
+
+- [ ] `Invoke-Pester .\tests` passe
 - [ ] `.\scripts\build.ps1` passe sans « Jeton inconnu »
 - [ ] l'aperçu de la barre s'affiche sur secteur et sur batterie, sans erreur dans la console du navigateur (F12)
 - [ ] `install.ps1 -Only <modules touchés>` fonctionne sur le vrai bureau

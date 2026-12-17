@@ -17,6 +17,8 @@ scripts/
   restore.ps1             retour à la sauvegarde, module par module, en ordre inverse
   preview.ps1             aperçu de la barre dans le navigateur
   lib/Replika.psm1        toutes les fonctions partagées
+tests/                    tests Pester de la bibliothèque et du build
+.github/workflows/ci.yml  vérification automatique sur Windows à chaque push
 dist/                     configs générées (ignoré par git)
 docs/                     documentation
 .claude/skills/           procédures pas à pas pour les assistants IA

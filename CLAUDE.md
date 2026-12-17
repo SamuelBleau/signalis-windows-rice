@@ -21,6 +21,7 @@ Rice Windows 11 inspiré de SIGNALIS (« Interface Replika »). Stack : GlazeWM 
 
 | But | Commande |
 | --- | --- |
+| Tests | `Invoke-Pester .\tests` (relancés par la CI à chaque push) |
 | Générer les configs | `.\scripts\build.ps1 [-Only <modules>]` |
 | Aperçu de la barre | `.\scripts\preview.ps1 [-Battery]` |
 | Appliquer sans réinstaller | `.\scripts\install.ps1 -SkipApps -NoLaunch -Only <modules>` |
@@ -37,7 +38,7 @@ Les procédures pas à pas sont dans `.claude/skills/` :
 
 ## Avant de terminer une modification
 
-1. `build.ps1` passe.
+1. `Invoke-Pester .\tests` et `build.ps1` passent.
 2. Pour la barre : l'aperçu s'affiche sans erreur console, sur secteur et sur batterie.
 3. `CHANGELOG.md` est à jour (section « Non publié »).
 4. La documentation touchée est à jour (README, docs/).

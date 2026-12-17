@@ -4,6 +4,10 @@ Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/). Ver
 
 ## Non publié
 
+### Ajouté
+
+- Tests Pester (jetons, build, manifestes) et CI GitHub sur Windows.
+
 ## 0.1.0 · 2026-12-17
 
 ### Ajouté

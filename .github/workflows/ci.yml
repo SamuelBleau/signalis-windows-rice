@@ -1,0 +1,49 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  check:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Tests Pester (Windows PowerShell 5.1)
+        shell: powershell
+        run: |
+          Install-Module Pester -MinimumVersion 5.5 -Force -SkipPublisherCheck -Scope CurrentUser
+          Import-Module Pester -MinimumVersion 5.5
+          $r = Invoke-Pester .\tests -Output Detailed -PassThru
+          if ($r.FailedCount -gt 0) { exit 1 }
+
+      - name: Analyse PSScriptAnalyzer
+        shell: pwsh
+        run: |
+          Install-Module PSScriptAnalyzer -Force -Scope CurrentUser
+          $issues = Invoke-ScriptAnalyzer -Path .\scripts -Recurse -Severity Error
+          $issues | Format-Table -AutoSize
+          if ($issues) { exit 1 }
+
+      - name: Build
+        shell: powershell
+        run: .\scripts\build.ps1
+
+      - name: YAML valides
+        shell: pwsh
+        run: |
+          pip install pyyaml --quiet
+          Get-ChildItem dist -Recurse -Include *.yaml,*.yml | ForEach-Object {
+            python -c "import sys,yaml; yaml.safe_load(open(sys.argv[1], encoding='utf-8'))" $_.FullName
+            if ($LASTEXITCODE) { throw "YAML invalide : $($_.FullName)" }
+          }
+
+      - name: JavaScript de la barre
+        shell: pwsh
+        run: |
+          Get-ChildItem dist\zebar -Recurse -Filter *.js | ForEach-Object {
+            Get-Content $_.FullName -Raw | node --check --input-type=module
+            if ($LASTEXITCODE) { throw "JS invalide : $($_.FullName)" }
+          }
