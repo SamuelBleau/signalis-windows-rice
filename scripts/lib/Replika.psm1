@@ -215,7 +215,12 @@ function Install-Sounds($Module) {
         $wav = Join-Path $src $e.file
         if (-not (Test-Path -LiteralPath $wav)) { Write-Warning "Son absent : $wav (voir scripts\import-sounds.ps1)"; continue }
         $to = Join-Path $script:SoundsDir $e.file
-        Copy-Item -LiteralPath $wav $to -Force
+        # Windows garde les sons en cours d'usage ouverts : on ne recopie que si le fichier a changé.
+        $same = (Test-Path -LiteralPath $to) -and ((Get-FileHash -LiteralPath $to).Hash -eq (Get-FileHash -LiteralPath $wav).Hash)
+        if (-not $same) {
+            try { Copy-Item -LiteralPath $wav $to -Force -ErrorAction Stop }
+            catch { Write-Warning "Son en cours d'utilisation, non remplacé : $to (relancez après redémarrage)"; continue }
+        }
         Set-SoundValue $e.event $to
         Write-Replika "Son : $($e.event) -> $($e.file)"
     }
