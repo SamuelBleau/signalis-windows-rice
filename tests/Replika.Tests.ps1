@@ -134,7 +134,7 @@ Describe 'Restauration' {
         InModuleScope Replika {
             $a = Join-Path $TestDrive 's1'; $b = Join-Path $TestDrive 's2'
             foreach ($d in $a, $b) { New-Item -ItemType Directory -Force (Join-Path $d 'sounds') | Out-Null }
-            $ours = (Join-Path $script:SoundsDir 'bip.wav') -replace '\\', '\\\\'
+            $ours = (Join-Path $script:SoundsDir 'bip.wav') -replace '\\', '\\'   # JSON : chaque \ doublé (le remplacement n'échappe pas)
             ('{ "files": [], "sounds": { ".Default": "' + $ours + '" } }') | Set-Content (Join-Path $a 'sounds\_backup.json')
             '{ "files": [], "sounds": { ".Default": "C:\\Windows\\Media\\ding.wav" } }' | Set-Content (Join-Path $b 'sounds\_backup.json')
             Find-OriginalSound 'sounds' '.Default' @($a, $b) | Should -Be 'C:\Windows\Media\ding.wav'
