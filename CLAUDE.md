@@ -4,7 +4,7 @@ Règles pour les assistants IA qui travaillent sur ce dépôt. La personne qui l
 
 ## Le projet
 
-Rice Windows 11 inspiré de SIGNALIS (« Interface Replika »). Stack : GlazeWM (tuiles), Zebar (barre en HTML/CSS/JS sans build), Flow Launcher, polices Google Fonts. Installation et retour arrière par scripts PowerShell. Lire [docs/architecture.md](docs/architecture.md) avant toute modification.
+Rice Windows 11 inspiré de SIGNALIS (« Interface Replika »). Stack : GlazeWM (sans tuiles : bordure, angles, suivi des fenêtres), Zebar (barre en HTML/CSS/JS sans build), Flow Launcher, polices Google Fonts. Installation et retour arrière par scripts PowerShell. Lire [docs/architecture.md](docs/architecture.md) avant toute modification.
 
 ## Règles
 

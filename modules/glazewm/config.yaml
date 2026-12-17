@@ -1,6 +1,8 @@
 # GlazeWM · Signalis « Interface Replika »
 # Modèle : les jetons entre doubles accolades viennent de theme/tokens.json. Ne pas éditer dist/.
 # Basé sur la config d'exemple officielle de GlazeWM v3.
+# Pas de tuiles : GlazeWM ne sert qu'à suivre les fenêtres pour la barre, à la
+# bordure rouge de la fenêtre active et aux angles vifs. Toutes les fenêtres flottent.
 
 general:
   # Commands to run when the WM has started. This is useful for running a
@@ -103,8 +105,7 @@ window_effects:
 window_behavior:
   # New windows are created in this state whenever possible.
   # Allowed values: 'tiling', 'floating'.
-  # Flottant : un seul bureau avec beaucoup de fenêtres. alt+t range la
-  # fenêtre active en tuile.
+  # Toujours flottant : pas de tuiles dans ce rice.
   initial_state: 'floating'
 
   # Sets the default options for when a new window is created. This also
@@ -113,7 +114,8 @@ window_behavior:
   state_defaults:
     floating:
       # Whether to center floating windows by default.
-      centered: true
+      # Non : chaque application garde la position qu'elle choisit.
+      centered: false
 
       # Whether to show floating windows as always on top.
       shown_on_top: false
@@ -131,6 +133,11 @@ workspaces:
   - name: '1'
 
 window_rules:
+  # Toutes les fenêtres flottent, y compris celles déjà ouvertes au lancement.
+  - commands: ['set-floating']
+    match:
+      - window_process: { regex: '.*' }
+
   - commands: ['ignore']
     match:
       # Ignore la barre Zebar et le lanceur Flow Launcher.
@@ -158,21 +165,7 @@ window_rules:
         window_class: { not_regex: 'PPTFrameClass' }
       - window_process: { equals: 'CleanShot X' }
 
-binding_modes:
-  # When enabled, the focused window can be resized via arrow keys or HJKL.
-  - name: 'resize'
-    keybindings:
-      - commands: ['resize --width -2%']
-        bindings: ['h', 'left']
-      - commands: ['resize --width +2%']
-        bindings: ['l', 'right']
-      - commands: ['resize --height +2%']
-        bindings: ['k', 'up']
-      - commands: ['resize --height -2%']
-        bindings: ['j', 'down']
-      # Press escape/enter/alt+r to return to default keybindings.
-      - commands: ['wm-disable-binding-mode --name resize']
-        bindings: ['escape', 'enter', 'alt+r']
+binding_modes: []
 
 keybindings:
   # Shift focus in a given direction.
@@ -185,54 +178,10 @@ keybindings:
   - commands: ['focus --direction down']
     bindings: ['alt+j', 'alt+down']
 
-  # Move focused window in a given direction.
-  - commands: ['move --direction left']
-    bindings: ['alt+shift+h', 'alt+shift+left']
-  - commands: ['move --direction right']
-    bindings: ['alt+shift+l', 'alt+shift+right']
-  - commands: ['move --direction up']
-    bindings: ['alt+shift+k', 'alt+shift+up']
-  - commands: ['move --direction down']
-    bindings: ['alt+shift+j', 'alt+shift+down']
-
-  # Resize focused window by a percentage or pixel amount.
-  - commands: ['resize --width -2%']
-    bindings: ['alt+u']
-  - commands: ['resize --width +2%']
-    bindings: ['alt+p']
-  - commands: ['resize --height +2%']
-    bindings: ['alt+o']
-  - commands: ['resize --height -2%']
-    bindings: ['alt+i']
-
-  # As an alternative to the resize keybindings above, resize mode enables
-  # resizing via arrow keys or HJKL. The binding mode is defined above with
-  # the name 'resize'.
-  - commands: ['wm-enable-binding-mode --name resize']
-    bindings: ['alt+r']
-
   # Disables window management and all other keybindings until alt+shift+p
   # is pressed again.
   - commands: ['wm-toggle-pause']
     bindings: ['alt+shift+p']
-
-  # Change tiling direction. This determines where new tiling windows will
-  # be inserted.
-  - commands: ['toggle-tiling-direction']
-    bindings: ['alt+v']
-
-  # Change focus from tiling windows -> floating -> fullscreen.
-  # (alt+space est réservé à Flow Launcher)
-  - commands: ['wm-cycle-focus']
-    bindings: ['alt+c']
-
-  # Change the focused window to be floating.
-  - commands: ['toggle-floating --centered']
-    bindings: ['alt+shift+space']
-
-  # Change the focused window to be tiling.
-  - commands: ['toggle-tiling']
-    bindings: ['alt+t']
 
   # Change the focused window to be fullscreen.
   - commands: ['toggle-fullscreen']

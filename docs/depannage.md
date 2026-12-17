@@ -19,17 +19,19 @@ Un modèle cite un jeton absent de `theme/tokens.json`. Le message donne le nom 
 
 Les polices sont installées pour l'utilisateur courant. Fermez et relancez Zebar et GlazeWM, ou déconnectez-vous puis reconnectez-vous.
 
-## Une application se comporte mal en tuiles
+## Une application se comporte mal avec GlazeWM
 
-Les fenêtres s'ouvrent flottantes par défaut (`window_behavior.initial_state`). Si une application rangée avec `alt + t` se comporte mal, ajoutez une règle dans `modules/glazewm/config.yaml`, section `window_rules`, par exemple pour la laisser flottante :
+GlazeWM ne range rien en tuiles : toutes les fenêtres flottent. Si une application réagit mal malgré tout, demandez à GlazeWM de l'ignorer dans `modules/glazewm/config.yaml`, section `window_rules`, règle `ignore` :
 
 ```yaml
-  - commands: ['set-floating']
-    match:
       - window_process: { equals: 'NomDuProcessus' }
 ```
 
 Puis `.\scripts\install.ps1 -SkipApps -NoLaunch -Only glazewm` et `alt + shift + r`.
+
+## La barre reste visible par-dessus un jeu ou une vidéo
+
+La barre se cache quand GlazeWM voit la fenêtre active en plein écran. Si un jeu n'est pas reconnu, `alt + f` le passe en plein écran pour GlazeWM et la barre disparaît.
 
 ## Un jeu en plein écran est gêné
 

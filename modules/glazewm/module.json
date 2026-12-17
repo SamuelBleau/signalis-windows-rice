@@ -1,5 +1,5 @@
 {
-  "description": "Gestionnaire de fenêtres : flottantes par défaut, tuiles avec alt+t, angles vifs, bordure rouge sur la fenêtre active.",
+  "description": "Gestionnaire de fenêtres sans tuiles : suivi des fenêtres pour la barre, angles vifs, bordure rouge sur la fenêtre active.",
   "winget": "glzr-io.glazewm",
   "files": [
     { "template": "config.yaml", "target": "%USERPROFILE%\\.glzr\\glazewm\\config.yaml" }

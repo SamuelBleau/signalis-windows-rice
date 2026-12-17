@@ -16,6 +16,11 @@ function snapshot() {
   return {
     glazewm: {
       allWindows: windows,
+      // ?fullscreen dans l'URL simule une fenêtre active en plein écran.
+      focusedContainer: {
+        ...windows.find(w => w.hasFocus), type: 'window',
+        state: { type: new URLSearchParams(location.search).has('fullscreen') ? 'fullscreen' : 'floating', maximized: false },
+      },
       runCommand: async cmd => {
         const id = cmd.split(' ').pop();
         windows.forEach(w => (w.hasFocus = w.id === id));
@@ -51,5 +56,15 @@ export function createProviderGroup() {
   return {
     get outputMap() { return output; },
     onOutput: fn => listeners.push(fn),
+  };
+}
+
+// Fenêtre du widget : en aperçu, cacher = masquer le corps de la page.
+export function currentWidget() {
+  return {
+    tauriWindow: {
+      hide: async () => { document.body.style.visibility = 'hidden'; },
+      show: async () => { document.body.style.visibility = ''; },
+    },
   };
 }

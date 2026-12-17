@@ -8,6 +8,7 @@ import { clock } from './components/clock.js';
 import { status } from './components/status.js';
 import { battery } from './components/battery.js';
 import { tray } from './components/tray.js';
+import { fullscreen } from './components/fullscreen.js';
 
 const providers = zebar.createProviderGroup({
   glazewm: { type: 'glazewm' },
@@ -27,13 +28,14 @@ const components = [
   [status, 'status'],
   [battery, 'battery'],
   [tray, 'tray'],
+  [fullscreen, null], // pas d'élément : affiche ou cache toute la barre
 ];
 
 function update() {
   const out = providers.outputMap;
   for (const [component, id] of components) {
     try {
-      component(document.getElementById(id), out);
+      component(id && document.getElementById(id), out);
     } catch (err) {
       console.error(`[replika] ${id}`, err);
     }

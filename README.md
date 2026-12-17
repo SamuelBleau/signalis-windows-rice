@@ -8,8 +8,8 @@ Un bureau Windows 11 inspiré de l'interface de **SIGNALIS** : écran d'inventai
 
 | Élément | Outil | Ce qu'il fait |
 | --- | --- | --- |
-| Tuiles | [GlazeWM](https://github.com/glzr-io/glazewm) | Fenêtres flottantes par défaut, tuiles à la demande (`alt + t`), angles vifs, bordure rouge sur la fenêtre active |
-| Barre | [Zebar](https://github.com/glzr-io/zebar) | Carte d'identité, fenêtres en cases d'inventaire, horloge CRT, tracé ECG du CPU, batterie, zone de notification |
+| Fenêtres | [GlazeWM](https://github.com/glzr-io/glazewm) | Sans tuiles : angles vifs, bordure rouge sur la fenêtre active, suivi des fenêtres pour la barre |
+| Barre | [Zebar](https://github.com/glzr-io/zebar) | Toujours au premier plan sauf en plein écran. Carte d'identité, fenêtres en cases d'inventaire, horloge CRT, tracé ECG du CPU, batterie, zone de notification |
 | Lanceur | [Flow Launcher](https://www.flowlauncher.com/) | `alt + espace` (thème « INVENTAR » à venir) |
 | Polices | Google Fonts (OFL) | VT323, Silkscreen, IBM Plex Mono, Noto Sans JP |
 | Système | Windows | Barre des tâches native en masquage automatique |
@@ -52,12 +52,8 @@ Vos configs actuelles sont d'abord sauvegardées dans `%USERPROFILE%\.signalis-r
 | `alt + espace` | Lanceur |
 | `alt + entrée` | Windows Terminal |
 | `alt + flèches` / `alt + hjkl` | Changer de fenêtre |
-| `alt + shift + flèches` | Déplacer la fenêtre |
-| `alt + r` | Mode redimensionnement (flèches, puis `échap`) |
 | `alt + f` | Plein écran |
-| `alt + t` | Ranger la fenêtre en tuile (ou la remettre flottante) |
-| `alt + shift + espace` | Fenêtre flottante centrée |
-| `alt + c` | Passer des tuiles aux fenêtres flottantes |
+| `alt + m` | Réduire la fenêtre |
 | `alt + shift + q` | Fermer la fenêtre |
 | `alt + shift + p` | Mettre GlazeWM en pause |
 | `alt + shift + r` | Recharger la config |
@@ -76,7 +72,7 @@ Vos configs actuelles sont d'abord sauvegardées dans `%USERPROFILE%\.signalis-r
 ## Feuille de route
 
 - [x] Direction artistique
-- [x] Base : tuiles, barre, polices, installation réversible
+- [x] Base : fenêtres, barre, polices, installation réversible
 - [ ] Habillage : fond Wallpaper Engine, lanceur avec portrait, écran de verrouillage, icônes, curseurs, Windows Terminal, sons
 - [ ] Mesure des performances et réglages
 
