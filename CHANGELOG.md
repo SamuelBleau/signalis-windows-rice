@@ -10,6 +10,7 @@ Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/). Ver
 
 ### Modifié
 
+- Les fenêtres s'ouvrent flottantes par défaut ; `alt + t` les range en tuile.
 - Convention de commits en anglais (`feat`, `wip`, `del`, `test`, `chore`) et historique réécrit pour la suivre.
 
 ### Corrigé

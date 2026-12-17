@@ -8,7 +8,7 @@ Un bureau Windows 11 inspiré de l'interface de **SIGNALIS** : écran d'inventai
 
 | Élément | Outil | Ce qu'il fait |
 | --- | --- | --- |
-| Tuiles | [GlazeWM](https://github.com/glzr-io/glazewm) | Fenêtres en tuiles, angles vifs, bordure rouge sur la fenêtre active |
+| Tuiles | [GlazeWM](https://github.com/glzr-io/glazewm) | Fenêtres flottantes par défaut, tuiles à la demande (`alt + t`), angles vifs, bordure rouge sur la fenêtre active |
 | Barre | [Zebar](https://github.com/glzr-io/zebar) | Carte d'identité, fenêtres en cases d'inventaire, horloge CRT, tracé ECG du CPU, batterie, zone de notification |
 | Lanceur | [Flow Launcher](https://www.flowlauncher.com/) | `alt + espace` (thème « INVENTAR » à venir) |
 | Polices | Google Fonts (OFL) | VT323, Silkscreen, IBM Plex Mono, Noto Sans JP |
@@ -55,7 +55,8 @@ Vos configs actuelles sont d'abord sauvegardées dans `%USERPROFILE%\.signalis-r
 | `alt + shift + flèches` | Déplacer la fenêtre |
 | `alt + r` | Mode redimensionnement (flèches, puis `échap`) |
 | `alt + f` | Plein écran |
-| `alt + shift + espace` | Fenêtre flottante |
+| `alt + t` | Ranger la fenêtre en tuile (ou la remettre flottante) |
+| `alt + shift + espace` | Fenêtre flottante centrée |
 | `alt + c` | Passer des tuiles aux fenêtres flottantes |
 | `alt + shift + q` | Fermer la fenêtre |
 | `alt + shift + p` | Mettre GlazeWM en pause |

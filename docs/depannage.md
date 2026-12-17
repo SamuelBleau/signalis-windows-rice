@@ -21,7 +21,7 @@ Les polices sont installées pour l'utilisateur courant. Fermez et relancez Zeba
 
 ## Une application se comporte mal en tuiles
 
-Ajoutez une règle dans `modules/glazewm/config.yaml`, section `window_rules`, par exemple pour la laisser flottante :
+Les fenêtres s'ouvrent flottantes par défaut (`window_behavior.initial_state`). Si une application rangée avec `alt + t` se comporte mal, ajoutez une règle dans `modules/glazewm/config.yaml`, section `window_rules`, par exemple pour la laisser flottante :
 
 ```yaml
   - commands: ['set-floating']

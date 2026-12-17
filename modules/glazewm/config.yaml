@@ -103,7 +103,9 @@ window_effects:
 window_behavior:
   # New windows are created in this state whenever possible.
   # Allowed values: 'tiling', 'floating'.
-  initial_state: 'tiling'
+  # Flottant : un seul bureau avec beaucoup de fenêtres. alt+t range la
+  # fenêtre active en tuile.
+  initial_state: 'floating'
 
   # Sets the default options for when a new window is created. This also
   # changes the defaults for when the state change commands, like
