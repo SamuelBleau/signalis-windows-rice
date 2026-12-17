@@ -1,0 +1,130 @@
+/* YASB · Signalis « Interface Replika »
+   Palette : SCHWARZ #0E0B0B · KONSOLE #1C1818 · ROT #C41E24 · BLUT #6E1014
+             PAPIER #E8DCC4 · STAUB #A89C86 · RAHMEN #6B6052 · AMBER #E0A526 */
+
+* {
+    font-family: "IBM Plex Mono", "Noto Sans JP", "Segoe Fluent Icons";
+    font-size: 12px;
+    color: #E8DCC4;
+    font-weight: 400;
+}
+
+.yasb-bar {
+    background-color: #0E0B0B;
+    border-bottom: 1px solid #3A3030;
+    padding: 0;
+    margin: 0;
+}
+
+.container-left, .container-center, .container-right { margin: 0; }
+.widget { padding: 0; margin: 0; }
+.widget .widget-container { padding: 0 8px; }
+.tag { font-family: "Silkscreen"; font-size: 10px; color: #A89C86; }
+
+/* ── Carte d'identité (menu d'alimentation) ── */
+.power-menu-widget .widget-container {
+    background-color: #E8DCC4;
+    padding: 0 16px 0 12px;
+    margin: 0;
+    border-right: 3px solid #C41E24;
+}
+.power-menu-widget .label {
+    font-family: "Silkscreen";
+    font-size: 12px;
+    color: #1A1414;
+}
+.power-menu-widget .label .kanji,
+.power-menu-widget .kanji {
+    font-family: "Noto Sans JP";
+    font-size: 12px;
+    color: #8E1418;
+}
+
+.power-menu-compact {
+    background-color: #0E0B0B;
+    border: 1px solid #6B6052;
+    border-radius: 0;
+    padding: 8px;
+}
+.power-menu-compact .button {
+    background-color: transparent;
+    border: 1px solid #3A3030;
+    border-radius: 0;
+    margin: 3px;
+    padding: 8px 12px;
+}
+.power-menu-compact .button.hover {
+    border: 2px solid #C41E24;
+    background-color: #2A0E10;
+}
+.power-menu-compact .button .label { font-family: "Silkscreen"; font-size: 11px; color: #E8DCC4; }
+.power-menu-compact .button .icon { font-size: 16px; color: #A89C86; }
+
+
+/* ── Fenêtres ouvertes = cases d'inventaire ── */
+.taskbar-widget .widget-container { padding: 0 6px; }
+.taskbar-widget .app-container {
+    margin: 5px 3px;
+    padding: 0 6px;
+    border: 1px solid #6B6052;
+    border-radius: 0;
+    background-color: transparent;
+}
+.taskbar-widget .app-container.foreground {
+    border: 2px solid #C41E24;
+    background-color: #2A0E10;
+}
+.taskbar-widget .app-container.running.minimized {
+    border: 1px dashed #3A3030;
+    opacity: 0.55;
+}
+.taskbar-widget .app-container.flashing {
+    border: 2px solid #E0A526;
+}
+
+/* ── Horloge CRT ── */
+.clock-widget .label {
+    font-family: "VT323";
+    font-size: 24px;
+    color: #E8DCC4;
+    padding: 0 4px;
+}
+.clock-popup.calendar {
+    background-color: #0E0B0B;
+    border: 1px solid #6B6052;
+    border-radius: 0;
+}
+
+/* ── Moniteur de statut (ambre, rouge au-delà du seuil) ── */
+.cpu-widget .label, .memory-widget .label {
+    font-family: "IBM Plex Mono";
+    font-size: 12px;
+    color: #E0A526;
+}
+.cpu-widget .label.status-high, .cpu-widget .label.status-critical,
+.memory-widget .label.status-high, .memory-widget .label.status-critical {
+    color: #C41E24;
+}
+
+/* ── Zone de notification ── */
+.systray { padding: 0 8px 0 4px; border-left: 1px solid #3A3030; }
+.systray .unpinned-visibility-btn { font-family: "VT323"; font-size: 18px; color: #A89C86; border: none; background: transparent; }
+
+/* ── Infobulles et menus ── */
+.tooltip {
+    background-color: #1C1818;
+    border: 1px solid #6B6052;
+    border-radius: 0;
+    color: #E8DCC4;
+    padding: 4px 8px;
+    font-family: "IBM Plex Mono";
+    font-size: 11px;
+}
+.context-menu {
+    background-color: #0E0B0B;
+    border: 1px solid #6B6052;
+    border-radius: 0;
+    padding: 4px 0;
+}
+.context-menu::item { padding: 6px 14px; color: #E8DCC4; }
+.context-menu::item:selected { background-color: #2A0E10; color: #E8DCC4; }
