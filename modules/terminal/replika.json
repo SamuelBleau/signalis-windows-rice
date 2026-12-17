@@ -1,0 +1,60 @@
+{
+  "$comment": "Fragment Windows Terminal (modèle). Ajoute le jeu de couleurs Replika et l'applique aux profils intégrés. Les jetons viennent de theme/tokens.json.",
+  "profiles": [
+    {
+      "$comment": "Windows PowerShell",
+      "updates": "{61c54bbd-c2c6-5271-96e7-009a87ff44bf}",
+      "colorScheme": "Replika",
+      "font": { "face": "{{font.body}}", "size": {{terminal.font_size}} },
+      "cursorShape": "filledBox",
+      "padding": "10",
+      "useAcrylic": false,
+      "opacity": 100
+    },
+    {
+      "$comment": "PowerShell 7",
+      "updates": "{574e775e-4f2a-5b96-ac1e-a2962a402336}",
+      "colorScheme": "Replika",
+      "font": { "face": "{{font.body}}", "size": {{terminal.font_size}} },
+      "cursorShape": "filledBox",
+      "padding": "10",
+      "useAcrylic": false,
+      "opacity": 100
+    },
+    {
+      "$comment": "Invite de commandes",
+      "updates": "{0caa0dad-35be-5f56-a8ff-afceeeaa6101}",
+      "colorScheme": "Replika",
+      "font": { "face": "{{font.body}}", "size": {{terminal.font_size}} },
+      "cursorShape": "filledBox",
+      "padding": "10",
+      "useAcrylic": false,
+      "opacity": 100
+    }
+  ],
+  "schemes": [
+    {
+      "name": "Replika",
+      "background": "{{color.schwarz}}",
+      "foreground": "{{color.papier}}",
+      "cursorColor": "{{color.rot}}",
+      "selectionBackground": "{{color.blut}}",
+      "black": "{{color.konsole}}",
+      "red": "{{color.rot}}",
+      "green": "{{terminal.green}}",
+      "yellow": "{{color.amber}}",
+      "blue": "{{terminal.blue}}",
+      "purple": "{{terminal.purple}}",
+      "cyan": "{{terminal.cyan}}",
+      "white": "{{color.staub}}",
+      "brightBlack": "{{color.rahmen}}",
+      "brightRed": "{{terminal.bright_red}}",
+      "brightGreen": "{{terminal.bright_green}}",
+      "brightYellow": "{{terminal.bright_yellow}}",
+      "brightBlue": "{{terminal.bright_blue}}",
+      "brightPurple": "{{terminal.bright_purple}}",
+      "brightCyan": "{{terminal.bright_cyan}}",
+      "brightWhite": "{{color.papier}}"
+    }
+  ]
+}

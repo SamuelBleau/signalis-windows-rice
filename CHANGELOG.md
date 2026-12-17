@@ -6,6 +6,7 @@ Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/). Ver
 
 ### Ajouté
 
+- Module « terminal » : jeu de couleurs Replika et police IBM Plex Mono pour Windows Terminal, par un fragment (les réglages de l'utilisateur ne sont pas modifiés). Jetons `terminal.*`.
 - Module « sons » : notifications, erreurs, USB et contrôle de compte avec des sons de SIGNALIS, importés depuis un pack local par `scripts/import-assets.ps1`.
 - Restauration fichier par fichier : chaque sauvegarde a un manifeste, et un module ajouté après la première installation retrouve aussi son état d'origine.
 - Thème Flow Launcher « INVENTAR » (bandeau d'en-tête, angles vifs, sélection rouge, polices Replika).

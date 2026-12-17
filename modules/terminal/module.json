@@ -1,0 +1,6 @@
+{
+  "description": "Windows Terminal : jeu de couleurs Replika, police IBM Plex Mono, curseur bloc rouge (fragment, vos réglages restent intacts).",
+  "files": [
+    { "template": "replika.json", "target": "%LOCALAPPDATA%\\Microsoft\\Windows Terminal\\Fragments\\SignalisRice\\replika.json" }
+  ]
+}

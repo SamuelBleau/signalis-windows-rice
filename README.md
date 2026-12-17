@@ -12,6 +12,7 @@ Un bureau Windows 11 inspiré de l'interface de **SIGNALIS** : écran d'inventai
 | Barre | [Zebar](https://github.com/glzr-io/zebar) | Toujours au premier plan sauf en plein écran. Carte d'identité, fenêtres en cases d'inventaire, horloge CRT, tracé ECG du CPU, batterie, zone de notification |
 | Lanceur | [Flow Launcher](https://www.flowlauncher.com/) | `alt + espace`, thème « INVENTAR » : écran d'inventaire, objet sélectionné marqué en rouge |
 | Polices | Google Fonts (OFL) | VT323, Silkscreen, IBM Plex Mono, Noto Sans JP |
+| Terminal | Windows Terminal | Jeu de couleurs « Replika », IBM Plex Mono, curseur bloc rouge, sans toucher à vos réglages |
 | Système | Windows | Barre des tâches native en masquage automatique |
 | Sons | Windows | Notifications, erreurs, USB et contrôle de compte avec des sons de SIGNALIS (à importer, voir plus bas) |
 
