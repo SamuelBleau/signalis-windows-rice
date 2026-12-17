@@ -9,6 +9,7 @@ $script:Utf8    = New-Object System.Text.UTF8Encoding $false
 $script:Backups = Join-Path $env:USERPROFILE '.signalis-rice-backup'
 $script:TaskbarKey = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer\StuckRects3'
 $script:SoundsKey  = 'HKCU:\AppEvents\Schemes\Apps\.Default'
+$script:SchemeKey  = 'HKCU:\AppEvents\Schemes'
 $script:SoundsDir  = Join-Path $env:LOCALAPPDATA 'SignalisRice\sounds'
 
 function Write-Replika([string]$Text) { Write-Host "[REPLIKA] $Text" -ForegroundColor Red }
@@ -112,6 +113,7 @@ function New-ReplikaBackup($Modules) {
         }
         $sounds = @{}
         foreach ($e in (Get-ModuleSounds $m)) { $sounds[$e.event] = Get-SoundValue $e.event }
+        if ($sounds.Count) { $sounds['$scheme'] = Get-SoundScheme }
         $manifest = Join-Path $dir "$($m.Name)\_backup.json"
         New-Item -ItemType Directory -Force -Path (Split-Path $manifest) | Out-Null
         [IO.File]::WriteAllText($manifest, ([pscustomobject]@{ files = $entries; sounds = $sounds } | ConvertTo-Json -Depth 5), $script:Utf8)
@@ -161,6 +163,7 @@ function Find-OriginalSound([string]$Module, [string]$EventName, [string[]]$Back
         $sounds = (Read-Json $manifest).sounds
         if (-not $sounds -or -not $sounds.PSObject.Properties[$EventName]) { continue }
         $value = [string]$sounds.$EventName
+        if ($EventName -eq '$scheme') { return $value }
         if ($value.StartsWith($script:SoundsDir, [StringComparison]::OrdinalIgnoreCase)) { continue }
         return $value
     }
@@ -191,7 +194,21 @@ function Set-SoundValue([string]$EventName, [string]$Value) {
     Set-Item -LiteralPath $key -Value $Value
 }
 
+# Jeu de sons actif. Windows ignore les sons modifiés tant que le jeu actif
+# n'est pas « .Current » (ce que fait le panneau Sons quand on change un son).
+function Get-SoundScheme {
+    if (-not (Test-Path $script:SchemeKey)) { return '' }
+    $v = (Get-Item $script:SchemeKey).GetValue('')
+    if ($v) { [string]$v } else { '' }
+}
+
+function Set-SoundScheme([string]$Value) {
+    if (-not (Test-Path $script:SchemeKey)) { New-Item -Path $script:SchemeKey -Force | Out-Null }
+    Set-Item -Path $script:SchemeKey -Value $Value
+}
+
 function Install-Sounds($Module) {
+    Set-SoundScheme '.Current'
     $src = Join-Path $script:Root 'assets\private\sounds'
     New-Item -ItemType Directory -Force -Path $script:SoundsDir | Out-Null
     foreach ($e in (Get-ModuleSounds $Module)) {
@@ -360,6 +377,10 @@ function Uninstall-ReplikaModule($Module, [string]$Backup, [switch]$RemoveApps) 
         if ($null -eq $value) { $value = '' }
         Set-SoundValue $e.event $value
         Write-Replika "Son remis : $($e.event)"
+    }
+    if (@(Get-ModuleSounds $Module).Count) {
+        $scheme = Find-OriginalSound $Module.Name '$scheme' $backups
+        if ($scheme) { Set-SoundScheme $scheme }
     }
     if ($s.PSObject.Properties['autostart']) {
         $a = $s.autostart

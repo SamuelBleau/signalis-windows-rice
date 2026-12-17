@@ -21,6 +21,7 @@ Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/). Ver
 
 ### Corrigé
 
+- Les sons SIGNALIS sont joués : le jeu de sons Windows passe en « modifié » (`.Current`), comme le fait le panneau Sons.
 - `install.ps1` recharge la config de GlazeWM et redémarre Zebar s'ils tournent déjà ; un processus impossible à arrêter ne bloque plus le script.
 - Les fenêtres GlazeWM ne recouvrent plus la barre Zebar (jeton `layout.gap_top`).
 - L'aperçu de la barre s'adapte à la largeur de la fenêtre du navigateur.
