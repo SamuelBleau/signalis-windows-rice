@@ -13,6 +13,10 @@ Describe 'Jetons' {
         $t['font.display'] | Should -Not -BeNullOrEmpty
         $t['layout.bar_height'] | Should -Match '^\d+$'
     }
+    It 'garde la place de la barre au-dessus des fenêtres' {
+        $t = Get-Tokens
+        [int]$t['layout.gap_top'] | Should -BeGreaterOrEqual ([int]$t['layout.bar_height'])
+    }
     It 'ignore les clés de commentaire' {
         (Get-Tokens).Keys | Where-Object { $_ -like '*$*' } | Should -BeNullOrEmpty
     }
