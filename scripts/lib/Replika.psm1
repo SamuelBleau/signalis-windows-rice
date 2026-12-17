@@ -1,6 +1,9 @@
 ﻿# Replika.psm1 · fonctions partagées par build, install et restore.
 # Compatible Windows PowerShell 5.1 et PowerShell 7.
 
+# Toute erreur arrête l'installation (un module a sa propre préférence, indépendante du script appelant).
+$ErrorActionPreference = 'Stop'
+
 $script:Root    = Split-Path -Parent (Split-Path -Parent $PSScriptRoot)
 $script:Utf8    = New-Object System.Text.UTF8Encoding $false
 $script:Backups = Join-Path $env:USERPROFILE '.signalis-rice-backup'
@@ -130,8 +133,10 @@ function Install-Fonts($Spec) {
     $reg = 'HKCU:\Software\Microsoft\Windows NT\CurrentVersion\Fonts'
     New-Item -ItemType Directory -Force -Path $dir | Out-Null
     foreach ($font in $Spec.fonts) {
-        $file = Join-Path $dir ([Uri]::UnescapeDataString(($font.url -split '/')[-1]))
-        if (-not (Test-Path $file)) { Invoke-WebRequest -Uri $font.url -OutFile $file -UseBasicParsing }
+        $name = if ($font.PSObject.Properties['file']) { $font.file } else { [Uri]::UnescapeDataString(($font.url -split '/')[-1]) }
+        if ($name -match '[\[\]\*\?]') { throw "Nom de police invalide '$name' : ajoutez une clé 'file' dans module.json" }
+        $file = Join-Path $dir $name
+        if (-not (Test-Path -LiteralPath $file)) { Invoke-WebRequest -Uri $font.url -OutFile $file -UseBasicParsing }
         New-ItemProperty -Path $reg -Name "$($font.name) (TrueType)" -Value $file -PropertyType String -Force | Out-Null
         Write-Replika "Police : $($font.name)"
     }

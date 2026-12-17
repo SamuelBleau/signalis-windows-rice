@@ -1,10 +1,11 @@
 {
   "description": "Polices Google Fonts (OFL), installées pour l'utilisateur courant, sans droits admin.",
+  "$comment": "file : nom local facultatif, obligatoire si le nom dans l'URL contient [ ] * ?",
   "fonts": [
     { "name": "VT323",                  "url": "https://raw.githubusercontent.com/google/fonts/main/ofl/vt323/VT323-Regular.ttf" },
     { "name": "Silkscreen",             "url": "https://raw.githubusercontent.com/google/fonts/main/ofl/silkscreen/Silkscreen-Regular.ttf" },
     { "name": "IBM Plex Mono",          "url": "https://raw.githubusercontent.com/google/fonts/main/ofl/ibmplexmono/IBMPlexMono-Regular.ttf" },
     { "name": "IBM Plex Mono SemiBold", "url": "https://raw.githubusercontent.com/google/fonts/main/ofl/ibmplexmono/IBMPlexMono-SemiBold.ttf" },
-    { "name": "Noto Sans JP",           "url": "https://raw.githubusercontent.com/google/fonts/main/ofl/notosansjp/NotoSansJP%5Bwght%5D.ttf" }
+    { "name": "Noto Sans JP",           "url": "https://raw.githubusercontent.com/google/fonts/main/ofl/notosansjp/NotoSansJP%5Bwght%5D.ttf", "file": "NotoSansJP-Variable.ttf" }
   ]
 }

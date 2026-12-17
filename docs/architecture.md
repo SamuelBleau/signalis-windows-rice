@@ -39,7 +39,7 @@ Tout fichier d'un module passe par le build, quel que soit son format (YAML, JSO
 | `description` | texte | Affiché pendant l'installation |
 | `winget` | texte | Identifiant du paquet winget |
 | `files` | liste | `{ "template": "fichier", "target": "chemin" }` pour un fichier, `{ "dir": "dossier", "target": "chemin" }` pour un dossier entier |
-| `fonts` | liste | `{ "name": "...", "url": "..." }`, installées pour l'utilisateur courant |
+| `fonts` | liste | `{ "name": "...", "url": "...", "file": "..." }`, installées pour l'utilisateur courant ; `file` (nom local) est obligatoire si le nom dans l'URL contient `[ ] * ?` |
 | `autostart` | objet | Raccourci de démarrage (`shortcut`, `exe`, `fallback`, `args`) ou commande (`command`, `enable`, `disable`, `start`) |
 | `stop` | liste | Processus à arrêter avant une restauration |
 | `tweak` | texte | Réglage système nommé, géré dans `Replika.psm1` (aujourd'hui : `taskbar-autohide`) |

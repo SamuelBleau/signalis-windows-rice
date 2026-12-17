@@ -40,6 +40,12 @@ Describe 'Modules' {
         (Get-ReplikaModules -Only zebar).Name | Should -Be @('zebar')
         (Get-ReplikaModules -Skip zebar).Name | Should -Not -Contain 'zebar'
     }
+    It 'donne aux polices un nom de fichier local sans caractère générique' {
+        foreach ($f in (Get-ReplikaModules -Only fonts).Spec.fonts) {
+            $name = if ($f.PSObject.Properties['file']) { $f.file } else { [Uri]::UnescapeDataString(($f.url -split '/')[-1]) }
+            $name | Should -Not -Match '[\[\]\*\?]' -Because $f.name
+        }
+    }
     It 'a un manifeste avec une description pour chaque module' {
         foreach ($m in Get-ReplikaModules) { $m.Spec.description | Should -Not -BeNullOrEmpty -Because $m.Name }
     }
