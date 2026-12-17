@@ -113,6 +113,11 @@ function Get-LatestBackup {
     if ($last) { $last.FullName } else { $null }
 }
 
+# Recharge le PATH après une installation winget, pour trouver les nouveaux exécutables sans rouvrir PowerShell.
+function Update-SessionPath {
+    $env:Path = [Environment]::GetEnvironmentVariable('Path', 'Machine') + ';' + [Environment]::GetEnvironmentVariable('Path', 'User')
+}
+
 function Resolve-Exe([string]$Name, [string]$Fallback) {
     $cmd = Get-Command $Name -ErrorAction SilentlyContinue
     if ($cmd) { return $cmd.Source }
@@ -148,6 +153,7 @@ function Install-ReplikaModule($Module, [switch]$SkipApps) {
     Write-Replika "── $($Module.Name) : $($s.description)"
     if ($s.PSObject.Properties['winget'] -and -not $SkipApps) {
         winget install --id $s.winget -e --silent --accept-source-agreements --accept-package-agreements
+        Update-SessionPath
     }
     if ($s.PSObject.Properties['fonts']) { Install-Fonts $s }
     foreach ($f in (Get-ModuleFiles $Module)) {
