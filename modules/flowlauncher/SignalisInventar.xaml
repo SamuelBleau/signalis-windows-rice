@@ -1,0 +1,254 @@
+<!--
+    Name: Signalis · Inventar
+    IsDark: True
+    HasBlur: False
+-->
+<!--
+    Thème Flow Launcher « INVENTAR » : l'écran d'inventaire d'un Replika.
+    Modèle : les jetons entre doubles accolades viennent de theme/tokens.json. Ne pas éditer dist/.
+    Polices et taille de la fenêtre : voir settings.json (fusionné dans les réglages de Flow).
+    Rouge réservé à l'actif : barre de sélection, curseur et ligne de chargement.
+-->
+<ResourceDictionary
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:system="clr-namespace:System;assembly=mscorlib">
+    <ResourceDictionary.MergedDictionaries>
+        <ResourceDictionary Source="pack://application:,,,/Themes/Base.xaml" />
+    </ResourceDictionary.MergedDictionaries>
+
+    <!--  Angles vifs partout  -->
+    <CornerRadius x:Key="ItemRadius">0</CornerRadius>
+    <Thickness x:Key="ItemMargin">0</Thickness>
+    <Thickness x:Key="ResultMargin">0 0 0 6</Thickness>
+    <Style x:Key="WindowRadius" TargetType="{x:Type Border}">
+        <Setter Property="CornerRadius" Value="0" />
+    </Style>
+
+    <!--  Fenêtre : console sombre, cadre fin, bandeau d'en-tête « INVENTAR »  -->
+    <Style
+        x:Key="WindowBorderStyle"
+        BasedOn="{StaticResource BaseWindowBorderStyle}"
+        TargetType="{x:Type Border}">
+        <Setter Property="CornerRadius" Value="0" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="BorderBrush" Value="{{color.rahmen}}" />
+        <Setter Property="Padding" Value="0 20 0 0" />
+        <Setter Property="Background">
+            <Setter.Value>
+                <VisualBrush
+                    AlignmentX="Left"
+                    AlignmentY="Top"
+                    Stretch="None"
+                    TileMode="None">
+                    <VisualBrush.Visual>
+                        <Grid Width="2400" Height="1600" Background="{{color.konsole}}">
+                            <Border
+                                Height="20"
+                                VerticalAlignment="Top"
+                                Background="{{color.schwarz}}"
+                                BorderBrush="{{color.rahmen_dunkel}}"
+                                BorderThickness="0 0 0 1">
+                                <StackPanel Margin="12 0 0 0" VerticalAlignment="Center" Orientation="Horizontal">
+                                    <TextBlock FontFamily="{{font.label}}" FontSize="10" Foreground="{{color.papier}}" Text="INVENTAR" />
+                                    <TextBlock Margin="10 0 0 0" FontFamily="{{font.kanji}}" FontSize="10" Foreground="{{color.staub}}" Text="在庫目録" />
+                                    <TextBlock Margin="10 0 0 0" FontFamily="{{font.label}}" FontSize="10" Foreground="{{color.rahmen}}" Text="·  {{identity.code}}  ·  {{identity.kanji}}" />
+                                </StackPanel>
+                            </Border>
+                        </Grid>
+                    </VisualBrush.Visual>
+                </VisualBrush>
+            </Setter.Value>
+        </Setter>
+    </Style>
+    <Style
+        x:Key="WindowStyle"
+        BasedOn="{StaticResource BaseWindowStyle}"
+        TargetType="{x:Type Window}" />
+
+    <!--  Champ de recherche  -->
+    <Style
+        x:Key="QueryBoxStyle"
+        BasedOn="{StaticResource BaseQueryBoxStyle}"
+        TargetType="{x:Type TextBox}">
+        <Setter Property="Foreground" Value="{{color.papier}}" />
+        <Setter Property="CaretBrush" Value="{{color.rot}}" />
+        <Setter Property="SelectionBrush" Value="{{color.blut}}" />
+    </Style>
+    <Style
+        x:Key="QuerySuggestionBoxStyle"
+        BasedOn="{StaticResource BaseQuerySuggestionBoxStyle}"
+        TargetType="{x:Type TextBox}">
+        <Setter Property="Foreground" Value="{{color.rahmen}}" />
+    </Style>
+    <Style x:Key="SearchIconStyle" TargetType="{x:Type Path}">
+        <Setter Property="Fill" Value="{{color.rahmen}}" />
+        <Setter Property="Width" Value="28" />
+        <Setter Property="Height" Value="28" />
+    </Style>
+    <Style
+        x:Key="PendingLineStyle"
+        BasedOn="{StaticResource BasePendingLineStyle}"
+        TargetType="{x:Type Line}">
+        <Setter Property="Stroke" Value="{{color.rot}}" />
+    </Style>
+    <Style
+        x:Key="SeparatorStyle"
+        BasedOn="{StaticResource BaseSeparatorStyle}"
+        TargetType="{x:Type Rectangle}">
+        <Setter Property="Fill" Value="{{color.rahmen_dunkel}}" />
+        <Setter Property="Height" Value="1" />
+        <Setter Property="Margin" Value="0 0 0 6" />
+    </Style>
+
+    <!--  Horloge et date du champ vide  -->
+    <Style
+        x:Key="ClockBox"
+        BasedOn="{StaticResource BaseClockBox}"
+        TargetType="{x:Type TextBlock}">
+        <Setter Property="Foreground" Value="{{color.staub}}" />
+    </Style>
+    <Style
+        x:Key="DateBox"
+        BasedOn="{StaticResource BaseDateBox}"
+        TargetType="{x:Type TextBlock}">
+        <Setter Property="Foreground" Value="{{color.rahmen}}" />
+    </Style>
+
+    <!--  Objets d'inventaire : barre rouge à gauche de l'objet sélectionné  -->
+    <SolidColorBrush x:Key="ItemSelectedBackgroundColor">{{color.blut_tief}}</SolidColorBrush>
+    <Style
+        x:Key="BulletStyle"
+        BasedOn="{StaticResource BaseBulletStyle}"
+        TargetType="{x:Type Border}">
+        <Setter Property="Width" Value="4" />
+        <Setter Property="Height" Value="40" />
+        <Setter Property="Background" Value="Transparent" />
+    </Style>
+    <Style
+        x:Key="ItemBulletSelectedStyle"
+        BasedOn="{StaticResource BaseBulletStyle}"
+        TargetType="{x:Type Border}">
+        <Setter Property="Width" Value="4" />
+        <Setter Property="Height" Value="40" />
+        <Setter Property="Background" Value="{{color.rot}}" />
+    </Style>
+    <Style
+        x:Key="ItemTitleStyle"
+        BasedOn="{StaticResource BaseItemTitleStyle}"
+        TargetType="{x:Type TextBlock}">
+        <Setter Property="Foreground" Value="{{color.staub}}" />
+    </Style>
+    <Style
+        x:Key="ItemTitleSelectedStyle"
+        BasedOn="{StaticResource BaseItemTitleSelectedStyle}"
+        TargetType="{x:Type TextBlock}">
+        <Setter Property="Foreground" Value="{{color.papier}}" />
+        <Setter Property="Cursor" Value="Arrow" />
+    </Style>
+    <Style
+        x:Key="ItemSubTitleStyle"
+        BasedOn="{StaticResource BaseItemSubTitleStyle}"
+        TargetType="{x:Type TextBlock}">
+        <Setter Property="Foreground" Value="{{color.rahmen}}" />
+    </Style>
+    <Style
+        x:Key="ItemSubTitleSelectedStyle"
+        BasedOn="{StaticResource BaseItemSubTitleSelectedStyle}"
+        TargetType="{x:Type TextBlock}">
+        <Setter Property="Foreground" Value="{{color.staub}}" />
+        <Setter Property="Cursor" Value="Arrow" />
+    </Style>
+    <Style x:Key="HighlightStyle">
+        <Setter Property="Inline.FontWeight" Value="Normal" />
+        <Setter Property="TextElement.Foreground" Value="{{color.amber}}" />
+    </Style>
+    <Style
+        x:Key="ItemGlyph"
+        BasedOn="{StaticResource BaseGlyphStyle}"
+        TargetType="{x:Type TextBlock}">
+        <Setter Property="Foreground" Value="{{color.staub}}" />
+    </Style>
+    <Style
+        x:Key="ItemGlyphSelectedStyle"
+        BasedOn="{StaticResource BaseGlyphSelectedStyle}"
+        TargetType="{x:Type TextBlock}">
+        <Setter Property="Foreground" Value="{{color.papier}}" />
+    </Style>
+    <Style
+        x:Key="ItemImageSelectedStyle"
+        BasedOn="{StaticResource BaseItemImageSelectedStyle}"
+        TargetType="{x:Type Image}">
+        <Setter Property="Cursor" Value="Arrow" />
+    </Style>
+
+    <!--  Raccourcis (alt+1…) : étiquettes carrées  -->
+    <Style
+        x:Key="ItemHotkeyStyle"
+        BasedOn="{StaticResource BaseItemHotkeyStyle}"
+        TargetType="{x:Type TextBlock}">
+        <Setter Property="Foreground" Value="{{color.rahmen}}" />
+    </Style>
+    <Style
+        x:Key="ItemHotkeySelectedStyle"
+        BasedOn="{StaticResource BaseItemHotkeySelectedStyle}"
+        TargetType="{x:Type TextBlock}">
+        <Setter Property="Foreground" Value="{{color.papier}}" />
+    </Style>
+    <Style
+        x:Key="ItemHotkeyBGStyle"
+        BasedOn="{StaticResource BaseItemHotkeyBGStyle}"
+        TargetType="{x:Type Border}">
+        <Setter Property="CornerRadius" Value="0" />
+        <Setter Property="Background" Value="{{color.schwarz}}" />
+    </Style>
+    <Style
+        x:Key="ItemHotkeyBGSelectedStyle"
+        BasedOn="{StaticResource BaseItemHotkeyBGSelectedStyle}"
+        TargetType="{x:Type Border}">
+        <Setter Property="CornerRadius" Value="0" />
+        <Setter Property="Background" Value="{{color.schwarz}}" />
+    </Style>
+
+    <!--  Barre de défilement et panneau d'aperçu  -->
+    <Style
+        x:Key="ThumbStyle"
+        BasedOn="{StaticResource BaseThumbStyle}"
+        TargetType="{x:Type Thumb}">
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="{x:Type Thumb}">
+                    <Border Background="{{color.rahmen_dunkel}}" BorderBrush="Transparent" CornerRadius="0" DockPanel.Dock="Right" />
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+    <Style
+        x:Key="ScrollBarStyle"
+        BasedOn="{StaticResource BaseScrollBarStyle}"
+        TargetType="{x:Type ScrollBar}" />
+    <Style
+        x:Key="PreviewBorderStyle"
+        BasedOn="{StaticResource BasePreviewBorderStyle}"
+        TargetType="{x:Type Border}">
+        <Setter Property="BorderBrush" Value="{{color.rahmen_dunkel}}" />
+    </Style>
+    <Style
+        x:Key="PreviewItemTitleStyle"
+        BasedOn="{StaticResource BasePreviewItemTitleStyle}"
+        TargetType="{x:Type TextBlock}">
+        <Setter Property="Foreground" Value="{{color.papier}}" />
+    </Style>
+    <Style
+        x:Key="PreviewItemSubTitleStyle"
+        BasedOn="{StaticResource BasePreviewItemSubTitleStyle}"
+        TargetType="{x:Type TextBlock}">
+        <Setter Property="Foreground" Value="{{color.staub}}" />
+    </Style>
+    <Style
+        x:Key="PreviewGlyph"
+        BasedOn="{StaticResource BasePreviewGlyph}"
+        TargetType="{x:Type TextBlock}">
+        <Setter Property="Foreground" Value="{{color.rahmen}}" />
+    </Style>
+</ResourceDictionary>

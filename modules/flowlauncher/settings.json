@@ -1,0 +1,15 @@
+{
+  "$comment": "Réglages fusionnés dans %APPDATA%\\FlowLauncher\\Settings\\Settings.json (seules ces clés changent).",
+  "Theme": "SignalisInventar",
+  "QueryBoxFont": "{{font.display}}",
+  "QueryBoxFontSize": 26,
+  "ResultFont": "{{font.body}}",
+  "ResultItemFontSize": 15,
+  "ResultSubFont": "{{font.body}}",
+  "ResultSubItemFontSize": 12,
+  "WindowSize": 640,
+  "UseDropShadowEffect": false,
+  "UseAnimation": false,
+  "ShowPlaceholder": true,
+  "PlaceholderText": "SUCHE · 検索"
+}

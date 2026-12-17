@@ -8,7 +8,7 @@ description: Ajouter un outil (lanceur, terminal, curseurs, fond d'écran…) au
 1. **Vérifier l'outil.** Chercher sa version actuelle, son identifiant winget exact et l'emplacement de sa config (ne pas se fier à la mémoire : ces outils changent vite). Noter si sa config se recharge à chaud.
 2. **Créer `modules/<nom>/module.json`** avec au minimum `description`. Ajouter selon le besoin :
    - `winget` : identifiant exact du paquet
-   - `files` : `{ "template", "target" }` par fichier, ou `{ "dir", "target" }` pour un dossier entier ; `target` avec variables d'environnement (`%USERPROFILE%`, `%APPDATA%`)
+   - `files` : `{ "template", "target" }` par fichier, ou `{ "dir", "target" }` pour un dossier entier, ou `"merge": true` pour ne changer que quelques clés d'un fichier de réglages JSON existant ; `target` avec variables d'environnement (`%USERPROFILE%`, `%APPDATA%`)
    - `autostart` : `shortcut` + `exe` (+ `fallback`, `args`, `reload`, `exit`) ou `command` + `enable`/`disable`/`start`
    - `stop` : processus à arrêter avant restauration
    - `tweak` : seulement pour un réglage système, codé dans `scripts/lib/Replika.psm1` (installation ET retour arrière)

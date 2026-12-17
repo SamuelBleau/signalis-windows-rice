@@ -6,6 +6,8 @@ Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/). Ver
 
 ### Ajouté
 
+- Thème Flow Launcher « INVENTAR » (bandeau d'en-tête, angles vifs, sélection rouge, polices Replika).
+- Fusion de réglages JSON dans les modules (`"merge": true`), avec retour arrière.
 - Hook Claude Code et contrôle CI : aucun commit signé ou co-signé par un assistant.
 - Tests Pester (jetons, build, manifestes) et CI GitHub sur Windows.
 

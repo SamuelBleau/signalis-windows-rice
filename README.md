@@ -10,7 +10,7 @@ Un bureau Windows 11 inspiré de l'interface de **SIGNALIS** : écran d'inventai
 | --- | --- | --- |
 | Fenêtres | [GlazeWM](https://github.com/glzr-io/glazewm) | Sans tuiles : angles vifs, bordure rouge sur la fenêtre active, suivi des fenêtres pour la barre |
 | Barre | [Zebar](https://github.com/glzr-io/zebar) | Toujours au premier plan sauf en plein écran. Carte d'identité, fenêtres en cases d'inventaire, horloge CRT, tracé ECG du CPU, batterie, zone de notification |
-| Lanceur | [Flow Launcher](https://www.flowlauncher.com/) | `alt + espace` (thème « INVENTAR » à venir) |
+| Lanceur | [Flow Launcher](https://www.flowlauncher.com/) | `alt + espace`, thème « INVENTAR » : écran d'inventaire, objet sélectionné marqué en rouge |
 | Polices | Google Fonts (OFL) | VT323, Silkscreen, IBM Plex Mono, Noto Sans JP |
 | Système | Windows | Barre des tâches native en masquage automatique |
 

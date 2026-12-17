@@ -68,4 +68,37 @@ Describe 'Build' {
             { Get-Content $f.FullName -Raw | ConvertFrom-Json } | Should -Not -Throw -Because $f.Name
         }
     }
+    It 'produit des XAML bien formés' {
+        foreach ($f in Get-ChildItem (Join-Path $script:Root 'dist') -Recurse -Filter *.xaml) {
+            { [xml](Get-Content $f.FullName -Raw -Encoding UTF8) } | Should -Not -Throw -Because $f.Name
+        }
+    }
+}
+
+Describe 'Merge-JsonSettings' {
+    It 'change seulement les clés fournies et ignore les commentaires' {
+        InModuleScope Replika {
+            $from = Join-Path $TestDrive 'from.json'
+            $into = Join-Path $TestDrive 'into.json'
+            Set-Content $from '{ "$comment": "x", "Theme": "SignalisInventar", "WindowSize": 640 }' -Encoding UTF8
+            Set-Content $into '{ "Theme": "Darker", "Hotkey": "Alt + Space", "PluginSettings": { "a": { "b": 1 } } }' -Encoding UTF8
+            Merge-JsonSettings $from $into
+            $r = Get-Content $into -Raw | ConvertFrom-Json
+            $r.Theme | Should -Be 'SignalisInventar'
+            $r.WindowSize | Should -Be 640
+            $r.Hotkey | Should -Be 'Alt + Space'
+            $r.PluginSettings.a.b | Should -Be 1
+            $r.PSObject.Properties.Name | Should -Not -Contain '$comment'
+        }
+    }
+    It 'crée le fichier s''il n''existe pas' {
+        InModuleScope Replika {
+            $from = Join-Path $TestDrive 'from2.json'
+            $into = Join-Path $TestDrive 'absent\Settings.json'
+            Set-Content $from '{ "Theme": "SignalisInventar" }' -Encoding UTF8
+            New-Item -ItemType Directory -Force (Split-Path $into) | Out-Null
+            Merge-JsonSettings $from $into
+            (Get-Content $into -Raw | ConvertFrom-Json).Theme | Should -Be 'SignalisInventar'
+        }
+    }
 }

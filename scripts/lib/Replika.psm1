@@ -150,6 +150,22 @@ function Install-Fonts($Spec) {
 }
 
 # Installe un module : application, polices, fichiers, démarrage auto, réglage système.
+# Fusionne les clés d'un fichier JSON (sauf les clés « $… ») dans un fichier de réglages
+# existant, sans toucher aux autres clés. Crée le fichier s'il n'existe pas encore.
+function Merge-JsonSettings([string]$From, [string]$Into) {
+    $values = [IO.File]::ReadAllText($From, [Text.Encoding]::UTF8) | ConvertFrom-Json
+    $current = New-Object psobject
+    if (Test-Path -LiteralPath $Into) {
+        $raw = [IO.File]::ReadAllText($Into, [Text.Encoding]::UTF8)
+        if ($raw.Trim()) { $current = $raw | ConvertFrom-Json }
+    }
+    foreach ($p in $values.PSObject.Properties) {
+        if ($p.Name.StartsWith('$')) { continue }
+        $current | Add-Member -NotePropertyName $p.Name -NotePropertyValue $p.Value -Force
+    }
+    [IO.File]::WriteAllText($Into, ($current | ConvertTo-Json -Depth 50), $script:Utf8)
+}
+
 function Install-ReplikaModule($Module, [switch]$SkipApps) {
     $s = $Module.Spec
     Write-Replika "── $($Module.Name) : $($s.description)"
@@ -158,11 +174,20 @@ function Install-ReplikaModule($Module, [switch]$SkipApps) {
         Update-SessionPath
     }
     if ($s.PSObject.Properties['fonts']) { Install-Fonts $s }
-    foreach ($f in (Get-ModuleFiles $Module)) {
+    $files = @(Get-ModuleFiles $Module)
+    # Un outil réécrit ses réglages en quittant : on l'arrête avant de les fusionner.
+    if ($files | Where-Object { $_.PSObject.Properties['merge'] -and $_.merge }) { Stop-ReplikaProcess $Module }
+    foreach ($f in $files) {
         $target = Expand-TargetPath $f.target
+        $built = Join-Path $script:Root "dist\$($Module.Name)\$($f.template)"
         New-Item -ItemType Directory -Force -Path (Split-Path $target) | Out-Null
-        Copy-Item (Join-Path $script:Root "dist\$($Module.Name)\$($f.template)") $target -Force
-        Write-Replika "Copié : $target"
+        if ($f.PSObject.Properties['merge'] -and $f.merge) {
+            Merge-JsonSettings $built $target
+            Write-Replika "Réglages fusionnés : $target"
+        } else {
+            Copy-Item $built $target -Force
+            Write-Replika "Copié : $target"
+        }
     }
     if ($s.PSObject.Properties['autostart']) {
         $a = $s.autostart
@@ -170,7 +195,9 @@ function Install-ReplikaModule($Module, [switch]$SkipApps) {
             $exe = Resolve-Exe $a.exe $a.fallback
             if ($exe) {
                 $lnk = (New-Object -ComObject WScript.Shell).CreateShortcut((Join-Path ([Environment]::GetFolderPath('Startup')) "$($a.shortcut).lnk"))
-                $lnk.TargetPath = $exe; $lnk.Arguments = $a.args; $lnk.Save()
+                $lnk.TargetPath = $exe
+                if ($a.PSObject.Properties['args']) { $lnk.Arguments = $a.args }
+                $lnk.Save()
             }
         }
         if ($a.PSObject.Properties['command']) {
@@ -217,7 +244,7 @@ function Start-ReplikaModule($Module) {
             }
             Stop-ReplikaProcess $Module
         }
-        Start-Process $exe -ArgumentList $a.args
+        if ($a.PSObject.Properties['args']) { Start-Process $exe -ArgumentList $a.args } else { Start-Process $exe }
     }
     if ($a.PSObject.Properties['command']) {
         $exe = Resolve-Exe $a.command

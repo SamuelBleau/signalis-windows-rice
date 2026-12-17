@@ -1,5 +1,10 @@
 {
-  "description": "Lanceur « INVENTAR » (alt+espace). Thème ajouté à l'étape habillage.",
+  "description": "Lanceur « INVENTAR » (alt+espace) : thème écran d'inventaire, polices Replika.",
   "winget": "Flow-Launcher.Flow-Launcher",
-  "files": []
+  "files": [
+    { "template": "SignalisInventar.xaml", "target": "%APPDATA%\\FlowLauncher\\Themes\\SignalisInventar.xaml" },
+    { "template": "settings.json", "target": "%APPDATA%\\FlowLauncher\\Settings\\Settings.json", "merge": true }
+  ],
+  "autostart": { "shortcut": "Flow Launcher", "exe": "Flow.Launcher.exe", "fallback": "%LOCALAPPDATA%\\FlowLauncher\\Flow.Launcher.exe" },
+  "stop": ["Flow.Launcher"]
 }
