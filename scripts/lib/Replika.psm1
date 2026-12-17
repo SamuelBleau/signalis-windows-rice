@@ -185,6 +185,11 @@ function Start-ReplikaModule($Module) {
     $s = $Module.Spec
     if (-not $s.PSObject.Properties['autostart']) { return }
     $a = $s.autostart
+    # Redémarre l'outil s'il tourne déjà, sinon il garderait l'ancienne config.
+    if ($s.PSObject.Properties['stop']) {
+        $running = Get-Process $s.stop -ErrorAction SilentlyContinue
+        if ($running) { $running | Stop-Process -Force; Start-Sleep -Milliseconds 800 }
+    }
     if ($a.PSObject.Properties['shortcut']) {
         $exe = Resolve-Exe $a.exe $a.fallback
         if ($exe) { Start-Process $exe -ArgumentList $a.args }

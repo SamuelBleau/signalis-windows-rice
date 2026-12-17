@@ -17,6 +17,7 @@ Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/). Ver
 
 ### Corrigé
 
+- `install.ps1` redémarre Zebar et GlazeWM s'ils tournent déjà, pour charger la nouvelle config.
 - Les fenêtres GlazeWM ne recouvrent plus la barre Zebar (jeton `layout.gap_top`).
 - L'aperçu de la barre s'adapte à la largeur de la fenêtre du navigateur.
 - Téléchargement de Noto Sans JP (crochets dans le nom de fichier) ; toute erreur arrête désormais l'installation.
