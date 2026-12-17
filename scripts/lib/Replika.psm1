@@ -107,9 +107,11 @@ function New-ReplikaBackup($Modules) {
     $dir
 }
 
-function Get-LatestBackup {
+# La plus ancienne sauvegarde = l'état d'origine, avant toute installation du rice.
+# (Relancer install.ps1 crée de nouvelles sauvegardes qui contiennent déjà le rice.)
+function Get-OriginalBackup {
     if (-not (Test-Path $script:Backups)) { return $null }
-    $last = Get-ChildItem $script:Backups -Directory | Sort-Object Name | Select-Object -Last 1
+    $last = Get-ChildItem $script:Backups -Directory | Sort-Object Name | Select-Object -First 1
     if ($last) { $last.FullName } else { $null }
 }
 
@@ -224,4 +226,4 @@ function Uninstall-ReplikaModule($Module, [string]$Backup, [switch]$RemoveApps) 
     if ($RemoveApps -and $s.PSObject.Properties['winget']) { winget uninstall --id $s.winget -e --silent }
 }
 
-Export-ModuleMember -Function *-Replika*, Get-RepoRoot, Get-Tokens, Expand-Template, Get-LatestBackup, Get-ReplikaModules
+Export-ModuleMember -Function *-Replika*, Get-RepoRoot, Get-Tokens, Expand-Template, Get-OriginalBackup, Get-ReplikaModules

@@ -59,7 +59,7 @@ restore.ps1
   └─ Uninstall-ReplikaModule  en ordre inverse : arrête, remet la sauvegarde ou supprime, retire le démarrage auto
 ```
 
-Les sauvegardes vivent dans `%USERPROFILE%\.signalis-rice-backup\<date>`. `restore.ps1` prend la plus récente, ou celle passée avec `-Backup`.
+Les sauvegardes vivent dans `%USERPROFILE%\.signalis-rice-backup\<date>`. Chaque `install.ps1` en crée une. `restore.ps1` prend la plus ancienne, qui correspond à l'état d'origine avant le rice, ou celle passée avec `-Backup`.
 
 ## La barre (module `zebar`)
 

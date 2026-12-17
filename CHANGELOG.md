@@ -17,6 +17,7 @@ Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/). Ver
 - L'aperçu de la barre s'adapte à la largeur de la fenêtre du navigateur.
 - Téléchargement de Noto Sans JP (crochets dans le nom de fichier) ; toute erreur arrête désormais l'installation.
 - Les outils fraîchement installés sont lancés sans rouvrir PowerShell (PATH rechargé après winget).
+- `restore.ps1` revient à l'état d'origine même après plusieurs installations (plus ancienne sauvegarde).
 
 ## 0.1.0 · 2026-12-17
 
