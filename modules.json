@@ -1,0 +1,4 @@
+{
+  "$comment": "Modules installés par défaut, dans l'ordre. Retirez une ligne pour ne pas l'installer.",
+  "enabled": ["fonts", "glazewm", "yasb", "flowlauncher", "taskbar"]
+}

@@ -1,0 +1,206 @@
+﻿# Replika.psm1 · fonctions partagées par build, install et restore.
+# Compatible Windows PowerShell 5.1 et PowerShell 7.
+
+$script:Root    = Split-Path -Parent (Split-Path -Parent $PSScriptRoot)
+$script:Utf8    = New-Object System.Text.UTF8Encoding $false
+$script:Backups = Join-Path $env:USERPROFILE '.signalis-rice-backup'
+$script:TaskbarKey = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer\StuckRects3'
+
+function Write-Replika([string]$Text) { Write-Host "[REPLIKA] $Text" -ForegroundColor Red }
+
+function Get-RepoRoot { $script:Root }
+
+function Read-Json([string]$Path) {
+    Get-Content -LiteralPath $Path -Raw -Encoding UTF8 | ConvertFrom-Json
+}
+
+# Aplati tokens.json en table « color.rot » -> « #C41E24 ».
+function Get-Tokens {
+    $table = @{}
+    function Add-Node($Node, [string]$Prefix) {
+        foreach ($p in $Node.PSObject.Properties) {
+            if ($p.Name.StartsWith('$')) { continue }
+            $key = if ($Prefix) { "$Prefix.$($p.Name)" } else { $p.Name }
+            if ($p.Value -is [System.Management.Automation.PSCustomObject]) { Add-Node $p.Value $key }
+            else { $table[$key] = [string]$p.Value }
+        }
+    }
+    Add-Node (Read-Json (Join-Path $script:Root 'theme\tokens.json')) ''
+    $table
+}
+
+function Expand-Template([string]$Text, [hashtable]$Tokens, [string]$Source) {
+    $out = [regex]::Replace($Text, '\{\{\s*([\w\.]+)\s*\}\}', {
+        param($m)
+        $k = $m.Groups[1].Value
+        if (-not $Tokens.ContainsKey($k)) { throw "Jeton inconnu '{{$k}}' dans $Source" }
+        $Tokens[$k]
+    })
+    $out
+}
+
+function Expand-TargetPath([string]$Path) { [Environment]::ExpandEnvironmentVariables($Path) }
+
+# Liste des modules actifs (modules.json), filtrée par -Only / -Skip.
+function Get-ReplikaModules([string[]]$Only, [string[]]$Skip) {
+    $names = (Read-Json (Join-Path $script:Root 'modules.json')).enabled
+    if ($Only) { $names = $names | Where-Object { $Only -contains $_ } }
+    if ($Skip) { $names = $names | Where-Object { $Skip -notcontains $_ } }
+    foreach ($n in $names) {
+        $dir = Join-Path $script:Root "modules\$n"
+        $manifest = Join-Path $dir 'module.json'
+        if (-not (Test-Path $manifest)) { throw "Module introuvable : $n" }
+        [pscustomobject]@{ Name = $n; Dir = $dir; Spec = (Read-Json $manifest) }
+    }
+}
+
+function Get-ModuleFiles($Module) {
+    if ($Module.Spec.PSObject.Properties['files']) { @($Module.Spec.files) } else { @() }
+}
+
+# Génère dist\<module>\<fichier> à partir des modèles.
+function Invoke-ReplikaBuild($Modules) {
+    $tokens = Get-Tokens
+    $dist = Join-Path $script:Root 'dist'
+    foreach ($m in $Modules) {
+        foreach ($f in (Get-ModuleFiles $m)) {
+            $src = Join-Path $m.Dir $f.template
+            $dst = Join-Path $dist "$($m.Name)\$($f.template)"
+            New-Item -ItemType Directory -Force -Path (Split-Path $dst) | Out-Null
+            $text = Expand-Template ([IO.File]::ReadAllText($src, [Text.Encoding]::UTF8)) $tokens $src
+            [IO.File]::WriteAllText($dst, $text, $script:Utf8)
+            Write-Replika "Généré : dist\$($m.Name)\$($f.template)"
+        }
+    }
+}
+
+function New-ReplikaBackup($Modules) {
+    $dir = Join-Path $script:Backups (Get-Date -Format 'yyyyMMdd-HHmmss')
+    New-Item -ItemType Directory -Force -Path $dir | Out-Null
+    foreach ($m in $Modules) {
+        foreach ($f in (Get-ModuleFiles $m)) {
+            $target = Expand-TargetPath $f.target
+            if (Test-Path $target) {
+                $to = Join-Path $dir "$($m.Name)\$($f.template)"
+                New-Item -ItemType Directory -Force -Path (Split-Path $to) | Out-Null
+                Copy-Item $target $to -Force
+            }
+        }
+    }
+    if (Test-Path $script:TaskbarKey) {
+        [IO.File]::WriteAllBytes((Join-Path $dir 'taskbar.bin'), (Get-ItemProperty $script:TaskbarKey).Settings)
+    }
+    Write-Replika "Sauvegarde : $dir"
+    $dir
+}
+
+function Get-LatestBackup {
+    if (-not (Test-Path $script:Backups)) { return $null }
+    $last = Get-ChildItem $script:Backups -Directory | Sort-Object Name | Select-Object -Last 1
+    if ($last) { $last.FullName } else { $null }
+}
+
+function Resolve-Exe([string]$Name, [string]$Fallback) {
+    $cmd = Get-Command $Name -ErrorAction SilentlyContinue
+    if ($cmd) { return $cmd.Source }
+    if ($Fallback) { $p = Expand-TargetPath $Fallback; if (Test-Path $p) { return $p } }
+    $null
+}
+
+function Set-TaskbarAutoHide([bool]$On) {
+    if (-not (Test-Path $script:TaskbarKey)) { return }
+    $v = (Get-ItemProperty $script:TaskbarKey).Settings
+    $v[8] = if ($On) { 3 } else { 2 }
+    Set-ItemProperty -Path $script:TaskbarKey -Name Settings -Value $v
+    Stop-Process -Name explorer -Force
+}
+
+function Install-Fonts($Spec) {
+    $dir = Join-Path $env:LOCALAPPDATA 'Microsoft\Windows\Fonts'
+    $reg = 'HKCU:\Software\Microsoft\Windows NT\CurrentVersion\Fonts'
+    New-Item -ItemType Directory -Force -Path $dir | Out-Null
+    foreach ($font in $Spec.fonts) {
+        $file = Join-Path $dir ([Uri]::UnescapeDataString(($font.url -split '/')[-1]))
+        if (-not (Test-Path $file)) { Invoke-WebRequest -Uri $font.url -OutFile $file -UseBasicParsing }
+        New-ItemProperty -Path $reg -Name "$($font.name) (TrueType)" -Value $file -PropertyType String -Force | Out-Null
+        Write-Replika "Police : $($font.name)"
+    }
+}
+
+# Installe un module : application, polices, fichiers, démarrage auto, réglage système.
+function Install-ReplikaModule($Module, [switch]$SkipApps) {
+    $s = $Module.Spec
+    Write-Replika "── $($Module.Name) : $($s.description)"
+    if ($s.PSObject.Properties['winget'] -and -not $SkipApps) {
+        winget install --id $s.winget -e --silent --accept-source-agreements --accept-package-agreements
+    }
+    if ($s.PSObject.Properties['fonts']) { Install-Fonts $s }
+    foreach ($f in (Get-ModuleFiles $Module)) {
+        $target = Expand-TargetPath $f.target
+        New-Item -ItemType Directory -Force -Path (Split-Path $target) | Out-Null
+        Copy-Item (Join-Path $script:Root "dist\$($Module.Name)\$($f.template)") $target -Force
+        Write-Replika "Copié : $target"
+    }
+    if ($s.PSObject.Properties['autostart']) {
+        $a = $s.autostart
+        if ($a.PSObject.Properties['shortcut']) {
+            $exe = Resolve-Exe $a.exe $a.fallback
+            if ($exe) {
+                $lnk = (New-Object -ComObject WScript.Shell).CreateShortcut((Join-Path ([Environment]::GetFolderPath('Startup')) "$($a.shortcut).lnk"))
+                $lnk.TargetPath = $exe; $lnk.Arguments = $a.args; $lnk.Save()
+            }
+        }
+        if ($a.PSObject.Properties['command']) {
+            $exe = Resolve-Exe $a.command
+            if ($exe) { & $exe $a.enable | Out-Null }
+        }
+    }
+    if ($s.PSObject.Properties['tweak'] -and $s.tweak -eq 'taskbar-autohide') { Set-TaskbarAutoHide $true }
+}
+
+function Start-ReplikaModule($Module) {
+    $s = $Module.Spec
+    if (-not $s.PSObject.Properties['autostart']) { return }
+    $a = $s.autostart
+    if ($a.PSObject.Properties['shortcut']) {
+        $exe = Resolve-Exe $a.exe $a.fallback
+        if ($exe) { Start-Process $exe -ArgumentList $a.args }
+    }
+    if ($a.PSObject.Properties['command']) {
+        $exe = Resolve-Exe $a.command
+        if ($exe) { & $exe $a.start 2>$null }
+    }
+}
+
+function Uninstall-ReplikaModule($Module, [string]$Backup, [switch]$RemoveApps) {
+    $s = $Module.Spec
+    Write-Replika "── $($Module.Name)"
+    if ($s.PSObject.Properties['stop']) { Get-Process $s.stop -ErrorAction SilentlyContinue | Stop-Process -Force }
+    foreach ($f in (Get-ModuleFiles $Module)) {
+        $target = Expand-TargetPath $f.target
+        $saved = Join-Path $Backup "$($Module.Name)\$($f.template)"
+        if (Test-Path $saved) { Copy-Item $saved $target -Force; Write-Replika "Remis : $target" }
+        elseif (Test-Path $target) { Remove-Item $target -Force; Write-Replika "Retiré : $target" }
+    }
+    if ($s.PSObject.Properties['autostart']) {
+        $a = $s.autostart
+        if ($a.PSObject.Properties['shortcut']) {
+            $lnk = Join-Path ([Environment]::GetFolderPath('Startup')) "$($a.shortcut).lnk"
+            if (Test-Path $lnk) { Remove-Item $lnk -Force }
+        }
+        if ($a.PSObject.Properties['command']) {
+            $exe = Resolve-Exe $a.command
+            if ($exe) { & $exe $a.disable | Out-Null }
+        }
+    }
+    if ($s.PSObject.Properties['tweak'] -and $s.tweak -eq 'taskbar-autohide') {
+        $bin = Join-Path $Backup 'taskbar.bin'
+        if (Test-Path $bin) {
+            Set-ItemProperty -Path $script:TaskbarKey -Name Settings -Value ([IO.File]::ReadAllBytes($bin))
+            Stop-Process -Name explorer -Force
+        } else { Set-TaskbarAutoHide $false }
+    }
+    if ($RemoveApps -and $s.PSObject.Properties['winget']) { winget uninstall --id $s.winget -e --silent }
+}
+
+Export-ModuleMember -Function *-Replika*, Get-RepoRoot, Get-Tokens, Expand-Template, Get-LatestBackup, Get-ReplikaModules

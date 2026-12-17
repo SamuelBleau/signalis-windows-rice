@@ -20,15 +20,55 @@ Règle : 80 % noir, 15 % beige, 5 % rouge. Aucun arrondi, libellés en allemand 
 
 Polices (Google Fonts, licence OFL) : **VT323** (horloge, titres), **Silkscreen** (libellés), **IBM Plex Mono** (texte), **Noto Sans JP** (kanji).
 
-## Ce qui est installé
+## Organisation du dépôt
 
-| Outil | Rôle | Config |
+```text
+theme/tokens.json        source unique de la DA : couleurs, polices, identité, tailles
+modules.json             modules installés, dans l'ordre (retirez une ligne pour en désactiver un)
+modules/<outil>/
+  module.json            ce que fait le module : paquet winget, fichiers, démarrage auto
+  *.yaml, *.css          modèles de config, avec des jetons {{color.rot}}, {{font.display}}…
+scripts/
+  build.ps1              génère dist\ à partir des modèles et des jetons
+  install.ps1            build + sauvegarde + installation de chaque module
+  restore.ps1            retour à l'état d'avant
+  lib/Replika.psm1       fonctions communes
+dist/                    configs générées (ignoré par git, ne pas éditer)
+```
+
+### Modifier le thème
+
+Changez une valeur dans `theme/tokens.json` (par exemple `color.rot`), puis :
+
+```powershell
+.\scripts\install.ps1 -SkipApps -NoLaunch -Only glazewm,yasb
+```
+
+GlazeWM (`alt+shift+r`) et YASB rechargent leur config automatiquement.
+
+### Ajouter un outil
+
+Créez `modules/<nom>/module.json` et ses modèles, puis ajoutez `<nom>` à `modules.json`. Clés reconnues dans `module.json` :
+
+| Clé | Rôle |
+| --- | --- |
+| `description` | Texte affiché pendant l'installation |
+| `winget` | Identifiant du paquet à installer |
+| `files` | Liste de `{ "template": "...", "target": "%USERPROFILE%\\..." }` |
+| `fonts` | Liste de `{ "name": "...", "url": "..." }` |
+| `autostart` | Raccourci de démarrage (`shortcut`, `exe`, `args`) ou commande (`command`, `enable`, `disable`, `start`) |
+| `stop` | Processus à arrêter avant une restauration |
+| `tweak` | Réglage système nommé (`taskbar-autohide`) |
+
+## Modules actuels
+
+| Module | Outil | Rôle |
 | --- | --- | --- |
-| [GlazeWM](https://github.com/glzr-io/glazewm) | Fenêtres en tuiles, angles vifs, bordure rouge sur la fenêtre active | `glazewm/config.yaml` |
-| [YASB](https://github.com/amnweb/yasb) 2.0.x | Barre du haut : carte ID, fenêtres ouvertes en cases d'inventaire, horloge, CPU/RAM, zone de notification | `yasb/config.yaml`, `yasb/styles.css` |
-| [Flow Launcher](https://www.flowlauncher.com/) | Lanceur « INVENTAR » (thème à venir) | — |
-
-La barre des tâches Windows passe en masquage automatique (elle reste accessible en touchant le bas de l'écran).
+| `fonts` | Google Fonts | VT323, Silkscreen, IBM Plex Mono, Noto Sans JP |
+| `glazewm` | [GlazeWM](https://github.com/glzr-io/glazewm) | Tuiles, angles vifs, bordure rouge sur la fenêtre active |
+| `yasb` | [YASB](https://github.com/amnweb/yasb) 2.0.x | Barre : carte ID, fenêtres en cases d'inventaire, horloge, CPU/RAM, notifications |
+| `flowlauncher` | [Flow Launcher](https://www.flowlauncher.com/) | Lanceur (thème à venir) |
+| `taskbar` | Windows | Barre des tâches native en masquage automatique |
 
 ## Installation
 
@@ -39,15 +79,14 @@ Set-ExecutionPolicy -Scope Process Bypass
 .\scripts\install.ps1
 ```
 
-Options : `-KeepTaskbar` (ne pas masquer la barre Windows), `-SkipApps`, `-SkipFonts`.
-
-Le script sauvegarde d'abord vos configs actuelles dans `%USERPROFILE%\.signalis-rice-backup\<date>`.
+Options : `-Only <modules>`, `-Skip <modules>` (ex. `-Skip taskbar` pour garder la barre Windows), `-SkipApps`, `-NoLaunch`.
+Vos configs actuelles sont d'abord sauvegardées dans `%USERPROFILE%\.signalis-rice-backup\<date>`.
 
 ## Revenir en arrière
 
 ```powershell
-.\scripts\restore.ps1              # remet configs et barre des tâches
-.\scripts\restore.ps1 -Uninstall   # et désinstalle les outils
+.\scripts\restore.ps1               # remet configs et barre des tâches
+.\scripts\restore.ps1 -RemoveApps   # et désinstalle les outils
 ```
 
 ## Raccourcis

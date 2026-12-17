@@ -1,0 +1,9 @@
+{
+  "description": "Gestionnaire de fenêtres en tuiles, angles vifs, bordure rouge sur la fenêtre active.",
+  "winget": "glzr-io.glazewm",
+  "files": [
+    { "template": "config.yaml", "target": "%USERPROFILE%\\.glzr\\glazewm\\config.yaml" }
+  ],
+  "autostart": { "shortcut": "GlazeWM", "exe": "glazewm.exe", "fallback": "%ProgramFiles%\\glzr.io\\GlazeWM\\glazewm.exe", "args": "start" },
+  "stop": ["glazewm"]
+}

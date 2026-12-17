@@ -1,0 +1,129 @@
+/* YASB · Signalis « Interface Replika »
+   Modèle : couleurs et polices viennent de theme/tokens.json. */
+
+* {
+    font-family: "{{font.body}}", "{{font.kanji}}", "Segoe Fluent Icons";
+    font-size: 12px;
+    color: {{color.papier}};
+    font-weight: 400;
+}
+
+.yasb-bar {
+    background-color: {{color.schwarz}};
+    border-bottom: 1px solid {{color.rahmen_dunkel}};
+    padding: 0;
+    margin: 0;
+}
+
+.container-left, .container-center, .container-right { margin: 0; }
+.widget { padding: 0; margin: 0; }
+.widget .widget-container { padding: 0 8px; }
+.tag { font-family: "{{font.label}}"; font-size: 10px; color: {{color.staub}}; }
+
+/* ── Carte d'identité (menu d'alimentation) ── */
+.power-menu-widget .widget-container {
+    background-color: {{color.papier}};
+    padding: 0 16px 0 12px;
+    margin: 0;
+    border-right: 3px solid {{color.rot}};
+}
+.power-menu-widget .label {
+    font-family: "{{font.label}}";
+    font-size: 12px;
+    color: {{color.tinte}};
+}
+.power-menu-widget .label .kanji,
+.power-menu-widget .kanji {
+    font-family: "{{font.kanji}}";
+    font-size: 12px;
+    color: {{color.stempel}};
+}
+
+.power-menu-compact {
+    background-color: {{color.schwarz}};
+    border: 1px solid {{color.rahmen}};
+    border-radius: 0;
+    padding: 8px;
+}
+.power-menu-compact .button {
+    background-color: transparent;
+    border: 1px solid {{color.rahmen_dunkel}};
+    border-radius: 0;
+    margin: 3px;
+    padding: 8px 12px;
+}
+.power-menu-compact .button.hover {
+    border: 2px solid {{color.rot}};
+    background-color: {{color.blut_tief}};
+}
+.power-menu-compact .button .label { font-family: "{{font.label}}"; font-size: 11px; color: {{color.papier}}; }
+.power-menu-compact .button .icon { font-size: 16px; color: {{color.staub}}; }
+
+
+/* ── Fenêtres ouvertes = cases d'inventaire ── */
+.taskbar-widget .widget-container { padding: 0 6px; }
+.taskbar-widget .app-container {
+    margin: 5px 3px;
+    padding: 0 6px;
+    border: 1px solid {{color.rahmen}};
+    border-radius: 0;
+    background-color: transparent;
+}
+.taskbar-widget .app-container.foreground {
+    border: 2px solid {{color.rot}};
+    background-color: {{color.blut_tief}};
+}
+.taskbar-widget .app-container.running.minimized {
+    border: 1px dashed {{color.rahmen_dunkel}};
+    opacity: 0.55;
+}
+.taskbar-widget .app-container.flashing {
+    border: 2px solid {{color.amber}};
+}
+
+/* ── Horloge CRT ── */
+.clock-widget .label {
+    font-family: "{{font.display}}";
+    font-size: 24px;
+    color: {{color.papier}};
+    padding: 0 4px;
+}
+.clock-popup.calendar {
+    background-color: {{color.schwarz}};
+    border: 1px solid {{color.rahmen}};
+    border-radius: 0;
+}
+
+/* ── Moniteur de statut (ambre, rouge au-delà du seuil) ── */
+.cpu-widget .label, .memory-widget .label {
+    font-family: "{{font.body}}";
+    font-size: 12px;
+    color: {{color.amber}};
+}
+.cpu-widget .label.status-high, .cpu-widget .label.status-critical,
+.memory-widget .label.status-high, .memory-widget .label.status-critical {
+    color: {{color.rot}};
+}
+
+/* ── Zone de notification ── */
+.systray { padding: 0 8px 0 4px; border-left: 1px solid {{color.rahmen_dunkel}}; }
+.systray .unpinned-visibility-btn { font-family: "{{font.display}}"; font-size: 18px; color: {{color.staub}}; border: none; background: transparent; }
+
+/* ── Infobulles et menus ── */
+.tooltip {
+    background-color: {{color.konsole}};
+    border: 1px solid {{color.rahmen}};
+    border-radius: 0;
+    color: {{color.papier}};
+    padding: 4px 8px;
+    font-family: "{{font.body}}";
+    font-size: 11px;
+}
+.context-menu {
+    background-color: {{color.schwarz}};
+    border: 1px solid {{color.rahmen}};
+    border-radius: 0;
+    padding: 4px 0;
+}
+.context-menu::item { padding: 6px 14px; color: {{color.papier}}; }
+.context-menu::item:selected { background-color: {{color.blut_tief}}; color: {{color.papier}}; }

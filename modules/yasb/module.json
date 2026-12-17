@@ -1,0 +1,10 @@
+{
+  "description": "Barre du haut : carte d'identité, fenêtres ouvertes en cases d'inventaire, horloge CRT, statut CPU/RAM.",
+  "winget": "AmN.yasb",
+  "files": [
+    { "template": "config.yaml", "target": "%USERPROFILE%\\.config\\yasb\\config.yaml" },
+    { "template": "styles.css",  "target": "%USERPROFILE%\\.config\\yasb\\styles.css" }
+  ],
+  "autostart": { "command": "yasbc.exe", "enable": "enable-autostart", "disable": "disable-autostart", "start": "start" },
+  "stop": ["yasb"]
+}
