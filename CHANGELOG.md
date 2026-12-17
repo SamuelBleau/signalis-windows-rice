@@ -8,6 +8,10 @@ Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/). Ver
 
 - Tests Pester (jetons, build, manifestes) et CI GitHub sur Windows.
 
+### Corrigé
+
+- L'aperçu de la barre s'adapte à la largeur de la fenêtre du navigateur.
+
 ## 0.1.0 · 2026-12-17
 
 ### Ajouté
