@@ -1,0 +1,36 @@
+{
+  "description": "Sons Windows remplacés par des sons de SIGNALIS : notifications, erreurs, branchement USB, contrôle de compte.",
+  "$comment_sounds": "Événement Windows -> fichier WAV dans assets/private/sounds/ (jamais versionné).",
+  "sounds": {
+    ".Default": "bip.wav",
+    "SystemAsterisk": "info.wav",
+    "SystemExclamation": "alerte.wav",
+    "SystemHand": "erreur.wav",
+    "SystemNotification": "notification.wav",
+    "Notification.Default": "notification.wav",
+    "Notification.IM": "message.wav",
+    "Notification.Mail": "courrier.wav",
+    "Notification.Reminder": "rappel.wav",
+    "DeviceConnect": "usb-branche.wav",
+    "DeviceDisconnect": "usb-retire.wav",
+    "DeviceFail": "panne.wav",
+    "WindowsUAC": "uac.wav",
+    "LowBatteryAlarm": "alerte.wav",
+    "CriticalBatteryAlarm": "panne.wav"
+  },
+  "$comment_import": "Fichier de assets/private/sounds/ -> chemin dans le pack audio SIGNALIS. Utilisé par scripts/import-assets.ps1.",
+  "import": {
+    "bip.wav": "UI/bleep_low.wav",
+    "info.wav": "UI/bleep_high.wav",
+    "alerte.wav": "UI/Beep,Buzz,Clean,Tight,Mid,x3.wav",
+    "erreur.wav": "UI/UI_SCI-FI_Tone_Deep_Wet_16_stereo.wav",
+    "notification.wav": "Radio/SGNLS_OBJ_ROT_Radio_RadioSwitch_01.wav",
+    "message.wav": "UI/Accent,Interface,UI,Data,Chatter,Clean,Crystal,Low.wav",
+    "courrier.wav": "World/LOAD_CASSETTE_04.wav",
+    "rappel.wav": "UI/UI_SCI-FI_Confirm_Wet_stereo.wav",
+    "usb-branche.wav": "World/SGNLS_OBJ_LAB_Balance_AddItem.wav",
+    "usb-retire.wav": "World/SGNLS_OBJ_LAB_Balance_RemoveItem.wav",
+    "panne.wav": "World/degauss.wav",
+    "uac.wav": "UI/SGNLS_UI_StorageBox_Open_A.wav"
+  }
+}

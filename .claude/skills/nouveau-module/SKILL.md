@@ -9,6 +9,7 @@ description: Ajouter un outil (lanceur, terminal, curseurs, fond d'écran…) au
 2. **Créer `modules/<nom>/module.json`** avec au minimum `description`. Ajouter selon le besoin :
    - `winget` : identifiant exact du paquet
    - `files` : `{ "template", "target" }` par fichier, ou `{ "dir", "target" }` pour un dossier entier, ou `"merge": true` pour ne changer que quelques clés d'un fichier de réglages JSON existant ; `target` avec variables d'environnement (`%USERPROFILE%`, `%APPDATA%`)
+   - `sounds` / `import` : sons Windows depuis `assets/private/` et leur source dans un pack local
    - `autostart` : `shortcut` + `exe` (+ `fallback`, `args`, `reload`, `exit`) ou `command` + `enable`/`disable`/`start`
    - `stop` : processus à arrêter avant restauration
    - `tweak` : seulement pour un réglage système, codé dans `scripts/lib/Replika.psm1` (installation ET retour arrière)

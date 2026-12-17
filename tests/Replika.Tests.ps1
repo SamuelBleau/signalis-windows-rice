@@ -102,3 +102,43 @@ Describe 'Merge-JsonSettings' {
         }
     }
 }
+
+Describe 'Sons' {
+    It 'chaque son utilisé a sa source dans import' {
+        $spec = (Get-ReplikaModules -Only sounds).Spec
+        foreach ($p in $spec.sounds.PSObject.Properties) {
+            if ($p.Name.StartsWith('$')) { continue }
+            $p.Value | Should -Match '\.wav$' -Because $p.Name
+            $spec.import.PSObject.Properties.Name | Should -Contain $p.Value -Because $p.Name
+        }
+    }
+}
+
+Describe 'Restauration' {
+    It 'retrouve l''état d''origine d''un fichier dans les sauvegardes' {
+        InModuleScope Replika {
+            $old = Join-Path $TestDrive '20260101-000000'      # ancienne sauvegarde, sans manifeste
+            $mid = Join-Path $TestDrive '20260102-000000'      # le fichier venait déjà du rice
+            $new = Join-Path $TestDrive '20260103-000000'      # le fichier n'existait pas
+            foreach ($d in $old, $mid, $new) { New-Item -ItemType Directory -Force (Join-Path $d 'm') | Out-Null }
+            Set-Content (Join-Path $old 'm\a.txt') 'origine'
+            '{ "files": [ { "template": "b.txt", "existed": true, "rice": true } ], "sounds": {} }' | Set-Content (Join-Path $mid 'm\_backup.json')
+            '{ "files": [ { "template": "b.txt", "existed": false, "rice": false } ], "sounds": {} }' | Set-Content (Join-Path $new 'm\_backup.json')
+            $all = @($old, $mid, $new)
+            Find-OriginalFile 'm' 'a.txt' $all | Should -Be (Join-Path $old 'm\a.txt')
+            Find-OriginalFile 'm' 'b.txt' $all | Should -Be ''
+            Find-OriginalFile 'm' 'c.txt' $all | Should -BeNullOrEmpty
+        }
+    }
+    It 'ignore un son qui venait déjà du rice' {
+        InModuleScope Replika {
+            $a = Join-Path $TestDrive 's1'; $b = Join-Path $TestDrive 's2'
+            foreach ($d in $a, $b) { New-Item -ItemType Directory -Force (Join-Path $d 'sounds') | Out-Null }
+            $ours = (Join-Path $script:SoundsDir 'bip.wav') -replace '\\', '\\\\'
+            ('{ "files": [], "sounds": { ".Default": "' + $ours + '" } }') | Set-Content (Join-Path $a 'sounds\_backup.json')
+            '{ "files": [], "sounds": { ".Default": "C:\\Windows\\Media\\ding.wav" } }' | Set-Content (Join-Path $b 'sounds\_backup.json')
+            Find-OriginalSound 'sounds' '.Default' @($a, $b) | Should -Be 'C:\Windows\Media\ding.wav'
+        }
+    }
+}
+

@@ -41,6 +41,8 @@ Tout fichier d'un module passe par le build, quel que soit son format (YAML, JSO
 | `files` | liste | `{ "template": "fichier", "target": "chemin" }` pour un fichier, `{ "dir": "dossier", "target": "chemin" }` pour un dossier entier. Avec `"merge": true`, un modèle JSON est fusionné dans le fichier de réglages cible au lieu de le remplacer : seules ses clés changent (les clés `$…` sont ignorées), et l'outil est arrêté avant pour qu'il n'écrase pas la fusion en quittant |
 | `fonts` | liste | `{ "name": "...", "url": "...", "file": "..." }`, installées pour l'utilisateur courant ; `file` (nom local) est obligatoire si le nom dans l'URL contient `[ ] * ?` |
 | `autostart` | objet | Raccourci de démarrage (`shortcut`, `exe`, `fallback`, `args`, et en option `reload` / `exit` : arguments pour recharger la config ou quitter proprement un outil déjà lancé) ou commande (`command`, `enable`, `disable`, `start`) |
+| `sounds` | objet | Événement Windows → fichier WAV de `assets/private/sounds/` (ex. `"Notification.Default": "notification.wav"`). Le WAV est copié dans `%LOCALAPPDATA%\SignalisRice\sounds` et l'événement pointe dessus |
+| `import` | objet | Fichier de `assets/private/<module>/` → chemin dans un pack local, pour `scripts/import-assets.ps1` |
 | `stop` | liste | Processus à arrêter avant une restauration |
 | `tweak` | texte | Réglage système nommé, géré dans `Replika.psm1` (aujourd'hui : `taskbar-autohide`) |
 
@@ -51,15 +53,15 @@ Les chemins `target` acceptent les variables d'environnement Windows (`%USERPROF
 ```text
 install.ps1
   ├─ Invoke-ReplikaBuild      modèles + jetons → dist\<module>\…
-  ├─ New-ReplikaBackup        copie des fichiers cibles existants + réglage de la barre des tâches
-  ├─ Install-ReplikaModule    pour chaque module : winget, polices, fichiers, démarrage auto, réglage
+  ├─ New-ReplikaBackup        copie des fichiers cibles existants, sons actuels, réglage de la barre des tâches
+  ├─ Install-ReplikaModule    pour chaque module : winget, polices, sons, fichiers, démarrage auto, réglage
   └─ Start-ReplikaModule      lance les outils
 
 restore.ps1
   └─ Uninstall-ReplikaModule  en ordre inverse : arrête, remet la sauvegarde ou supprime, retire le démarrage auto
 ```
 
-Les sauvegardes vivent dans `%USERPROFILE%\.signalis-rice-backup\<date>`. Chaque `install.ps1` en crée une. `restore.ps1` prend la plus ancienne, qui correspond à l'état d'origine avant le rice, ou celle passée avec `-Backup`.
+Les sauvegardes vivent dans `%USERPROFILE%\.signalis-rice-backup\<date>`. Chaque `install.ps1` en crée une, avec pour chaque module un manifeste `_backup.json` : quels fichiers existaient, lesquels venaient déjà du rice (identiques à `dist\`), et les sons en place. `restore.ps1` remet chaque fichier et chaque son dans son état d'origine, cherché de la plus ancienne sauvegarde à la plus récente : un module ajouté après la première installation retrouve donc lui aussi l'état d'avant le rice. `-Backup <dossier>` limite la recherche à une sauvegarde.
 
 ## La barre (module `zebar`)
 

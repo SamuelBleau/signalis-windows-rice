@@ -13,6 +13,7 @@ Un bureau Windows 11 inspiré de l'interface de **SIGNALIS** : écran d'inventai
 | Lanceur | [Flow Launcher](https://www.flowlauncher.com/) | `alt + espace`, thème « INVENTAR » : écran d'inventaire, objet sélectionné marqué en rouge |
 | Polices | Google Fonts (OFL) | VT323, Silkscreen, IBM Plex Mono, Noto Sans JP |
 | Système | Windows | Barre des tâches native en masquage automatique |
+| Sons | Windows | Notifications, erreurs, USB et contrôle de compte avec des sons de SIGNALIS (à importer, voir plus bas) |
 
 ## Installation
 
@@ -31,6 +32,17 @@ Set-ExecutionPolicy -Scope Process Bypass
 | `-NoLaunch` | Ne lance pas les outils à la fin |
 
 Vos configs actuelles sont d'abord sauvegardées dans `%USERPROFILE%\.signalis-rice-backup\<date>`.
+
+### Sons
+
+Les sons du jeu ne sont pas dans le dépôt. Si vous avez le pack audio de SIGNALIS en local, importez d'abord les sons choisis par le module, puis installez :
+
+```powershell
+.\scripts\import-assets.ps1 -Module sounds -From "C:\chemin\vers\SIGNALIS_Shared_Audio"
+.\scripts\install.ps1 -SkipApps -Only sounds
+```
+
+Les fichiers vont dans `assets/private/sounds/`, ignoré par git. Le choix des sons est dans [`modules/sounds/module.json`](modules/sounds/module.json).
 
 ## Revenir en arrière
 

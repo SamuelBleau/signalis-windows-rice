@@ -8,6 +8,8 @@ $script:Root    = Split-Path -Parent (Split-Path -Parent $PSScriptRoot)
 $script:Utf8    = New-Object System.Text.UTF8Encoding $false
 $script:Backups = Join-Path $env:USERPROFILE '.signalis-rice-backup'
 $script:TaskbarKey = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer\StuckRects3'
+$script:SoundsKey  = 'HKCU:\AppEvents\Schemes\Apps\.Default'
+$script:SoundsDir  = Join-Path $env:LOCALAPPDATA 'SignalisRice\sounds'
 
 function Write-Replika([string]$Text) { Write-Host "[REPLIKA] $Text" -ForegroundColor Red }
 
@@ -87,18 +89,32 @@ function Invoke-ReplikaBuild($Modules) {
     }
 }
 
+# Sauvegarde l'existant avant installation. Pour chaque module, un manifeste
+# (_backup.json) note si chaque fichier existait et s'il venait déjà du rice :
+# la restauration peut ainsi retrouver l'état d'origine même pour un module ajouté plus tard.
 function New-ReplikaBackup($Modules) {
     $dir = Join-Path $script:Backups (Get-Date -Format 'yyyyMMdd-HHmmss')
     New-Item -ItemType Directory -Force -Path $dir | Out-Null
     foreach ($m in $Modules) {
+        $entries = @()
         foreach ($f in (Get-ModuleFiles $m)) {
             $target = Expand-TargetPath $f.target
-            if (Test-Path $target) {
+            $built = Join-Path $script:Root "dist\$($m.Name)\$($f.template)"
+            $existed = Test-Path -LiteralPath $target
+            $rice = $existed -and (Test-Path -LiteralPath $built) -and
+                ((Get-FileHash -LiteralPath $target).Hash -eq (Get-FileHash -LiteralPath $built).Hash)
+            if ($existed -and -not $rice) {
                 $to = Join-Path $dir "$($m.Name)\$($f.template)"
                 New-Item -ItemType Directory -Force -Path (Split-Path $to) | Out-Null
-                Copy-Item $target $to -Force
+                Copy-Item -LiteralPath $target $to -Force
             }
+            $entries += [pscustomobject]@{ template = $f.template; existed = $existed; rice = $rice }
         }
+        $sounds = @{}
+        foreach ($e in (Get-ModuleSounds $m)) { $sounds[$e.event] = Get-SoundValue $e.event }
+        $manifest = Join-Path $dir "$($m.Name)\_backup.json"
+        New-Item -ItemType Directory -Force -Path (Split-Path $manifest) | Out-Null
+        [IO.File]::WriteAllText($manifest, ([pscustomobject]@{ files = $entries; sounds = $sounds } | ConvertTo-Json -Depth 5), $script:Utf8)
     }
     if (Test-Path $script:TaskbarKey) {
         [IO.File]::WriteAllBytes((Join-Path $dir 'taskbar.bin'), (Get-ItemProperty $script:TaskbarKey).Settings)
@@ -107,12 +123,85 @@ function New-ReplikaBackup($Modules) {
     $dir
 }
 
+# Sauvegardes de la plus ancienne à la plus récente.
+function Get-ReplikaBackups {
+    if (-not (Test-Path $script:Backups)) { return @() }
+    @(Get-ChildItem $script:Backups -Directory | Sort-Object Name | ForEach-Object { $_.FullName })
+}
+
 # La plus ancienne sauvegarde = l'état d'origine, avant toute installation du rice.
 # (Relancer install.ps1 crée de nouvelles sauvegardes qui contiennent déjà le rice.)
 function Get-OriginalBackup {
-    if (-not (Test-Path $script:Backups)) { return $null }
-    $last = Get-ChildItem $script:Backups -Directory | Sort-Object Name | Select-Object -First 1
-    if ($last) { $last.FullName } else { $null }
+    $all = @(Get-ReplikaBackups)
+    if ($all.Count) { $all[0] } else { $null }
+}
+
+# Retrouve l'état d'origine d'un fichier : la plus ancienne sauvegarde qui le connaît
+# et où il ne venait pas déjà du rice. Renvoie le chemin de la copie, '' si le fichier
+# n'existait pas, $null si aucune sauvegarde n'en parle.
+function Find-OriginalFile([string]$Module, [string]$Template, [string[]]$Backups) {
+    foreach ($b in $Backups) {
+        $copy = Join-Path $b "$Module\$Template"
+        $manifest = Join-Path $b "$Module\_backup.json"
+        if (Test-Path -LiteralPath $manifest) {
+            $entry = @((Read-Json $manifest).files) | Where-Object { $_.template -eq $Template } | Select-Object -First 1
+            if (-not $entry -or $entry.rice) { continue }
+            if ($entry.existed) { return $copy } else { return '' }
+        }
+        if (Test-Path -LiteralPath $copy) { return $copy }   # ancienne sauvegarde, sans manifeste
+    }
+    $null
+}
+
+# Même chose pour le son d'un événement Windows. $null si aucune sauvegarde n'en parle.
+function Find-OriginalSound([string]$Module, [string]$EventName, [string[]]$Backups) {
+    foreach ($b in $Backups) {
+        $manifest = Join-Path $b "$Module\_backup.json"
+        if (-not (Test-Path -LiteralPath $manifest)) { continue }
+        $sounds = (Read-Json $manifest).sounds
+        if (-not $sounds -or -not $sounds.PSObject.Properties[$EventName]) { continue }
+        $value = [string]$sounds.$EventName
+        if ($value.StartsWith($script:SoundsDir, [StringComparison]::OrdinalIgnoreCase)) { continue }
+        return $value
+    }
+    $null
+}
+
+# ── Sons Windows ────────────────────────────────────────────────────────────
+# module.json : "sounds": { "Notification.Default": "notification.wav", … }
+# Les WAV viennent de assets/private/sounds/ (jamais versionnés).
+function Get-ModuleSounds($Module) {
+    if (-not $Module.Spec.PSObject.Properties['sounds']) { return @() }
+    foreach ($p in $Module.Spec.sounds.PSObject.Properties) {
+        if ($p.Name.StartsWith('$')) { continue }
+        [pscustomobject]@{ event = $p.Name; file = [string]$p.Value }
+    }
+}
+
+function Get-SoundValue([string]$EventName) {
+    $key = Join-Path $script:SoundsKey "$EventName\.Current"
+    if (-not (Test-Path -LiteralPath $key)) { return '' }
+    $v = (Get-Item -LiteralPath $key).GetValue('')
+    if ($v) { [string]$v } else { '' }
+}
+
+function Set-SoundValue([string]$EventName, [string]$Value) {
+    $key = Join-Path $script:SoundsKey "$EventName\.Current"
+    if (-not (Test-Path -LiteralPath $key)) { New-Item -Path $key -Force | Out-Null }
+    Set-Item -LiteralPath $key -Value $Value
+}
+
+function Install-Sounds($Module) {
+    $src = Join-Path $script:Root 'assets\private\sounds'
+    New-Item -ItemType Directory -Force -Path $script:SoundsDir | Out-Null
+    foreach ($e in (Get-ModuleSounds $Module)) {
+        $wav = Join-Path $src $e.file
+        if (-not (Test-Path -LiteralPath $wav)) { Write-Warning "Son absent : $wav (voir scripts\import-sounds.ps1)"; continue }
+        $to = Join-Path $script:SoundsDir $e.file
+        Copy-Item -LiteralPath $wav $to -Force
+        Set-SoundValue $e.event $to
+        Write-Replika "Son : $($e.event) -> $($e.file)"
+    }
 }
 
 # Recharge le PATH après une installation winget, pour trouver les nouveaux exécutables sans rouvrir PowerShell.
@@ -174,6 +263,7 @@ function Install-ReplikaModule($Module, [switch]$SkipApps) {
         Update-SessionPath
     }
     if ($s.PSObject.Properties['fonts']) { Install-Fonts $s }
+    if ($s.PSObject.Properties['sounds']) { Install-Sounds $Module }
     $files = @(Get-ModuleFiles $Module)
     # Un outil réécrit ses réglages en quittant : on l'arrête avant de les fusionner.
     if ($files | Where-Object { $_.PSObject.Properties['merge'] -and $_.merge }) { Stop-ReplikaProcess $Module }
@@ -252,15 +342,24 @@ function Start-ReplikaModule($Module) {
     }
 }
 
+# -Backup force une sauvegarde précise ; sinon chaque fichier et chaque son reprend
+# son état d'origine, cherché de la plus ancienne sauvegarde à la plus récente.
 function Uninstall-ReplikaModule($Module, [string]$Backup, [switch]$RemoveApps) {
     $s = $Module.Spec
     Write-Replika "── $($Module.Name)"
     Stop-ReplikaProcess $Module
+    $backups = if ($Backup) { @($Backup) } else { @(Get-ReplikaBackups) }
     foreach ($f in (Get-ModuleFiles $Module)) {
         $target = Expand-TargetPath $f.target
-        $saved = Join-Path $Backup "$($Module.Name)\$($f.template)"
-        if (Test-Path $saved) { Copy-Item $saved $target -Force; Write-Replika "Remis : $target" }
-        elseif (Test-Path $target) { Remove-Item $target -Force; Write-Replika "Retiré : $target" }
+        $saved = Find-OriginalFile $Module.Name $f.template $backups
+        if ($saved) { Copy-Item -LiteralPath $saved $target -Force; Write-Replika "Remis : $target" }
+        elseif (Test-Path -LiteralPath $target) { Remove-Item -LiteralPath $target -Force; Write-Replika "Retiré : $target" }
+    }
+    foreach ($e in (Get-ModuleSounds $Module)) {
+        $value = Find-OriginalSound $Module.Name $e.event $backups
+        if ($null -eq $value) { $value = '' }
+        Set-SoundValue $e.event $value
+        Write-Replika "Son remis : $($e.event)"
     }
     if ($s.PSObject.Properties['autostart']) {
         $a = $s.autostart
@@ -274,7 +373,7 @@ function Uninstall-ReplikaModule($Module, [string]$Backup, [switch]$RemoveApps) 
         }
     }
     if ($s.PSObject.Properties['tweak'] -and $s.tweak -eq 'taskbar-autohide') {
-        $bin = Join-Path $Backup 'taskbar.bin'
+        $bin = Join-Path $backups[0] 'taskbar.bin'
         if (Test-Path $bin) {
             Set-ItemProperty -Path $script:TaskbarKey -Name Settings -Value ([IO.File]::ReadAllBytes($bin))
             Stop-Process -Name explorer -Force
@@ -283,4 +382,4 @@ function Uninstall-ReplikaModule($Module, [string]$Backup, [switch]$RemoveApps) 
     if ($RemoveApps -and $s.PSObject.Properties['winget']) { winget uninstall --id $s.winget -e --silent }
 }
 
-Export-ModuleMember -Function *-Replika*, Get-RepoRoot, Get-Tokens, Expand-Template, Get-OriginalBackup, Get-ReplikaModules
+Export-ModuleMember -Function *-Replika*, Get-RepoRoot, Get-Tokens, Expand-Template, Get-OriginalBackup, Get-ReplikaModules, Get-ReplikaBackups

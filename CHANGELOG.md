@@ -6,6 +6,8 @@ Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/). Ver
 
 ### Ajouté
 
+- Module « sons » : notifications, erreurs, USB et contrôle de compte avec des sons de SIGNALIS, importés depuis un pack local par `scripts/import-assets.ps1`.
+- Restauration fichier par fichier : chaque sauvegarde a un manifeste, et un module ajouté après la première installation retrouve aussi son état d'origine.
 - Thème Flow Launcher « INVENTAR » (bandeau d'en-tête, angles vifs, sélection rouge, polices Replika).
 - Fusion de réglages JSON dans les modules (`"merge": true`), avec retour arrière.
 - Hook Claude Code et contrôle CI : aucun commit signé ou co-signé par un assistant.

@@ -48,6 +48,7 @@ Exemples : `feat: add wallpaper module`, `chore: fix clock date format`, `del: r
 | Générer les configs | `.\scripts\build.ps1 [-Only <modules>]` |
 | Aperçu de la barre | `.\scripts\preview.ps1 [-Battery]` |
 | Appliquer sans réinstaller | `.\scripts\install.ps1 -SkipApps -NoLaunch -Only <modules>` |
+| Importer des fichiers locaux (sons…) | `.\scripts\import-assets.ps1 -Module <module> -From <dossier>` |
 | Installer | `.\scripts\install.ps1` |
 | Revenir en arrière | `.\scripts\restore.ps1 [-Only <modules>] [-RemoveApps]` |
 
