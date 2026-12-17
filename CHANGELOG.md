@@ -8,6 +8,10 @@ Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/). Ver
 
 - Tests Pester (jetons, build, manifestes) et CI GitHub sur Windows.
 
+### Modifié
+
+- Convention de commits en anglais (`feat`, `wip`, `del`, `test`, `chore`) et historique réécrit pour la suivre.
+
 ### Corrigé
 
 - L'aperçu de la barre s'adapte à la largeur de la fenêtre du navigateur.

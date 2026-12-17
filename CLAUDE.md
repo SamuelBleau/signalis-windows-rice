@@ -17,6 +17,20 @@ Rice Windows 11 inspiré de SIGNALIS (« Interface Replika »). Stack : GlazeWM 
 - **Pas d'asset du jeu dans git.** Images et sons tirés de SIGNALIS vont dans `assets/private/` (ignoré).
 - `dist/` est généré : ne jamais l'éditer à la main ni le versionner.
 
+## Commits
+
+Messages en anglais, sur une ligne : `<type>: <short description>`, en minuscules, à l'impératif, sans point final. Aucune ligne `Co-Authored-By` ni autre mention d'assistant.
+
+| Type | Usage |
+| --- | --- |
+| `feat` | Nouvelle fonctionnalité ou évolution visible (module, composant, jeton…) |
+| `wip` | Travail en cours, pas encore terminé |
+| `del` | Suppression de code, de fichiers ou d'un module |
+| `test` | Ajout ou modification de tests ou de la CI |
+| `chore` | Maintenance : docs, corrections mineures, réglages, outillage |
+
+Exemples : `feat: add wallpaper module`, `chore: fix clock date format`, `del: remove yasb module`.
+
 ## Commandes
 
 | But | Commande |

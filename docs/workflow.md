@@ -69,7 +69,7 @@ Avant de publier une modification :
 
 ## Publier
 
-- Une modification = un commit, message en français à l'impératif : « Ajoute le module wallpaper », « Corrige l'horloge en mode 12 h ».
+- Une modification = un commit, message en anglais au format `<type>: <short description>` avec le type `feat`, `wip`, `del`, `test` ou `chore` (détail dans [CLAUDE.md](../CLAUDE.md#commits)). Exemple : `feat: add wallpaper module`.
 - Notez chaque changement visible dans `CHANGELOG.md`, section « Non publié ».
 - Pour une version : déplacez la section « Non publié » sous un numéro (`0.2.0`), mettez à jour `version` dans `modules/zebar/pack/zpack.json`, puis créez un tag `v0.2.0` sur GitHub.
 - Ne versionnez jamais d'images ou de sons tirés du jeu : ils vont dans `assets/private/` (ignoré par git).
