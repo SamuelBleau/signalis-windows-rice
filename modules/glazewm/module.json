@@ -4,6 +4,6 @@
   "files": [
     { "template": "config.yaml", "target": "%USERPROFILE%\\.glzr\\glazewm\\config.yaml" }
   ],
-  "autostart": { "shortcut": "GlazeWM", "exe": "glazewm.exe", "fallback": "%ProgramFiles%\\glzr.io\\GlazeWM\\glazewm.exe", "args": "start" },
+  "autostart": { "shortcut": "GlazeWM", "exe": "glazewm.exe", "fallback": "%ProgramFiles%\\glzr.io\\GlazeWM\\glazewm.exe", "args": "start", "reload": "command wm-reload-config", "exit": "command wm-exit" },
   "stop": ["glazewm"]
 }

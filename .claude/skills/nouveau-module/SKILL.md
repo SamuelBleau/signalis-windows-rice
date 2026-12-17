@@ -9,7 +9,7 @@ description: Ajouter un outil (lanceur, terminal, curseurs, fond d'écran…) au
 2. **Créer `modules/<nom>/module.json`** avec au minimum `description`. Ajouter selon le besoin :
    - `winget` : identifiant exact du paquet
    - `files` : `{ "template", "target" }` par fichier, ou `{ "dir", "target" }` pour un dossier entier ; `target` avec variables d'environnement (`%USERPROFILE%`, `%APPDATA%`)
-   - `autostart` : `shortcut` + `exe` (+ `fallback`, `args`) ou `command` + `enable`/`disable`/`start`
+   - `autostart` : `shortcut` + `exe` (+ `fallback`, `args`, `reload`, `exit`) ou `command` + `enable`/`disable`/`start`
    - `stop` : processus à arrêter avant restauration
    - `tweak` : seulement pour un réglage système, codé dans `scripts/lib/Replika.psm1` (installation ET retour arrière)
 3. **Écrire les modèles** à côté du manifeste. Partir de la config d'exemple officielle de l'outil quand elle existe. Remplacer chaque valeur de DA par un jeton `{{color.…}}`, `{{font.…}}`, `{{layout.…}}`. S'il manque un jeton, l'ajouter dans `theme/tokens.json` et le documenter dans `docs/direction-artistique.md`.

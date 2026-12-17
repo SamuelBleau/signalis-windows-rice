@@ -181,18 +181,43 @@ function Install-ReplikaModule($Module, [switch]$SkipApps) {
     if ($s.PSObject.Properties['tweak'] -and $s.tweak -eq 'taskbar-autohide') { Set-TaskbarAutoHide $true }
 }
 
+# Arrête un outil : sa commande de sortie propre (autostart.exit) si elle existe,
+# sinon Stop-Process. Un refus (processus lancé en admin) ne bloque pas le script.
+function Stop-ReplikaProcess($Module) {
+    $s = $Module.Spec
+    if (-not $s.PSObject.Properties['stop']) { return }
+    $a = $null
+    if ($s.PSObject.Properties['autostart']) { $a = $s.autostart }
+    if ($a -and $a.PSObject.Properties['exit']) {
+        $exe = Resolve-Exe $a.exe $a.fallback
+        if ($exe) { Start-Process $exe -ArgumentList $a.exit -WindowStyle Hidden -Wait }
+    }
+    $running = Get-Process $s.stop -ErrorAction SilentlyContinue
+    if ($running) {
+        try { $running | Stop-Process -Force -ErrorAction Stop }
+        catch { Write-Warning "Impossible d'arrêter $($s.stop -join ', ') : fermez-le à la main, puis relancez." }
+    }
+    Start-Sleep -Milliseconds 800
+}
+
 function Start-ReplikaModule($Module) {
     $s = $Module.Spec
     if (-not $s.PSObject.Properties['autostart']) { return }
     $a = $s.autostart
-    # Redémarre l'outil s'il tourne déjà, sinon il garderait l'ancienne config.
-    if ($s.PSObject.Properties['stop']) {
-        $running = Get-Process $s.stop -ErrorAction SilentlyContinue
-        if ($running) { $running | Stop-Process -Force; Start-Sleep -Milliseconds 800 }
-    }
     if ($a.PSObject.Properties['shortcut']) {
         $exe = Resolve-Exe $a.exe $a.fallback
-        if ($exe) { Start-Process $exe -ArgumentList $a.args }
+        if (-not $exe) { return }
+        # Déjà lancé : on recharge la config (reload) ou on arrête pour relancer,
+        # sinon l'outil garderait l'ancienne config.
+        if ($s.PSObject.Properties['stop'] -and (Get-Process $s.stop -ErrorAction SilentlyContinue)) {
+            if ($a.PSObject.Properties['reload']) {
+                Start-Process $exe -ArgumentList $a.reload -WindowStyle Hidden
+                Write-Replika "Config rechargée : $($Module.Name)"
+                return
+            }
+            Stop-ReplikaProcess $Module
+        }
+        Start-Process $exe -ArgumentList $a.args
     }
     if ($a.PSObject.Properties['command']) {
         $exe = Resolve-Exe $a.command
@@ -203,7 +228,7 @@ function Start-ReplikaModule($Module) {
 function Uninstall-ReplikaModule($Module, [string]$Backup, [switch]$RemoveApps) {
     $s = $Module.Spec
     Write-Replika "── $($Module.Name)"
-    if ($s.PSObject.Properties['stop']) { Get-Process $s.stop -ErrorAction SilentlyContinue | Stop-Process -Force }
+    Stop-ReplikaProcess $Module
     foreach ($f in (Get-ModuleFiles $Module)) {
         $target = Expand-TargetPath $f.target
         $saved = Join-Path $Backup "$($Module.Name)\$($f.template)"
