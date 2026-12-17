@@ -1,0 +1,22 @@
+/* Généré depuis theme/tokens.json : ne modifiez pas les valeurs ici, modifiez les jetons. */
+:root {
+  --schwarz: {{color.schwarz}};
+  --konsole: {{color.konsole}};
+  --rahmen-dunkel: {{color.rahmen_dunkel}};
+  --rahmen: {{color.rahmen}};
+  --rot: {{color.rot}};
+  --blut: {{color.blut}};
+  --blut-tief: {{color.blut_tief}};
+  --papier: {{color.papier}};
+  --staub: {{color.staub}};
+  --tinte: {{color.tinte}};
+  --stempel: {{color.stempel}};
+  --amber: {{color.amber}};
+
+  --font-display: "{{font.display}}", monospace;
+  --font-label: "{{font.label}}", monospace;
+  --font-body: "{{font.body}}", monospace;
+  --font-kanji: "{{font.kanji}}", sans-serif;
+
+  --bar-height: {{layout.bar_height}}px;
+}

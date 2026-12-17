@@ -3,7 +3,7 @@
   Installe le rice « Interface Replika ».
   1. génère les configs (build)   2. sauvegarde l'existant   3. installe chaque module   4. lance les outils
   Options :
-    -Only glazewm,yasb   n'installer que ces modules
+    -Only glazewm,zebar  n'installer que ces modules
     -Skip taskbar        ignorer ces modules (ex. garder la barre des tâches Windows)
     -SkipApps            ne pas passer par winget (configs seulement)
     -NoLaunch            ne pas lancer les outils à la fin

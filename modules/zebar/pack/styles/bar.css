@@ -1,0 +1,118 @@
+/* Barre « Interface Replika ». Couleurs et polices : voir tokens.css (généré). */
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+html, body {
+  height: 100%;
+  overflow: hidden;
+  background: var(--schwarz);
+  color: var(--papier);
+  font: 12px/1 var(--font-body);
+  user-select: none;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: none;
+  cursor: pointer;
+}
+
+/* ── Structure ── */
+.bar {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  height: var(--bar-height);
+  border-bottom: 1px solid var(--rahmen-dunkel);
+}
+/* Trame CRT statique : aucune animation, aucun coût en continu. */
+.bar::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: repeating-linear-gradient(0deg, rgb(0 0 0 / .22) 0 1px, transparent 1px 3px);
+}
+.bar__left, .bar__right { display: flex; align-items: center; height: 100%; gap: 12px; }
+.bar__right { justify-content: flex-end; padding-right: 8px; }
+.bar__center { display: flex; justify-content: center; }
+
+.tag {
+  font: 9px var(--font-label);
+  letter-spacing: 1px;
+  color: var(--staub);
+  margin-right: 6px;
+}
+
+/* ── Carte d'identité ── */
+.id-card {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: var(--bar-height);
+  padding: 0 22px 0 12px;
+  background: var(--papier);
+  color: var(--tinte);
+  clip-path: polygon(0 0, 100% 0, calc(100% - 12px) 100%, 0 100%);
+}
+.id-card__code { font: 11px var(--font-label); letter-spacing: 1px; }
+.id-card__kanji { font: 700 12px var(--font-kanji); color: var(--stempel); }
+
+/* ── Cases d'inventaire ── */
+.slots { display: flex; gap: 5px; }
+.slot {
+  display: flex;
+  align-items: center;
+  height: 24px;
+  min-width: 24px;
+  padding: 0 8px;
+  border: 1px solid var(--rahmen);
+  color: var(--staub);
+  clip-path: polygon(5px 0, 100% 0, 100% calc(100% - 5px), calc(100% - 5px) 100%, 0 100%, 0 5px);
+  transition: background-color .12s steps(2), color .12s steps(2);
+}
+.slot:hover { color: var(--papier); border-color: var(--staub); }
+.slot__label { font: 9px var(--font-label); letter-spacing: 1px; }
+.slot--active {
+  border: 2px solid var(--rot);
+  background: var(--blut-tief);
+  color: var(--papier);
+}
+.slot--empty { border-style: dashed; border-color: var(--rahmen-dunkel); width: 24px; padding: 0; }
+
+/* ── Horloge ── */
+.clock { display: flex; align-items: baseline; gap: 8px; }
+.clock__time { font: 26px/1 var(--font-display); letter-spacing: 2px; }
+.clock__date { font: 9px var(--font-label); letter-spacing: 2px; color: var(--staub); }
+
+/* ── Statut ── */
+.status { display: flex; align-items: center; gap: 14px; }
+.status__item { display: flex; align-items: center; color: var(--amber); }
+.status--hot { color: var(--rot); }
+.ecg { width: 72px; height: 20px; }
+.ecg polyline { fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linejoin: bevel; }
+
+/* ── Zone de notification ── */
+.tray { display: flex; align-items: center; gap: 2px; padding-left: 10px; border-left: 1px solid var(--rahmen-dunkel); }
+.tray__icon { display: grid; place-items: center; width: 24px; height: 24px; }
+.tray__icon:hover { background: var(--konsole); }
+.tray__icon img { width: 16px; height: 16px; }
+
+/* ── Effets vivants : seulement sur secteur ── */
+body:not(.on-battery) .slot--active { animation: flicker .28s steps(3) 1; }
+@keyframes flicker {
+  0% { background: var(--rot); color: var(--schwarz); }
+  50% { background: var(--blut-tief); }
+  70% { background: var(--blut); }
+  100% { background: var(--blut-tief); }
+}
+
+/* Mode économe (sur batterie) ou animations réduites dans Windows */
+body.on-battery .slot { transition: none; }
+@media (prefers-reduced-motion: reduce) {
+  .slot { transition: none; }
+  body:not(.on-battery) .slot--active { animation: none; }
+}

@@ -1,0 +1,10 @@
+{
+  "description": "Barre du haut (Zebar, HTML/CSS/JS) : carte d'identité, fenêtres en cases d'inventaire, horloge CRT, tracé ECG CPU/RAM, batterie, zone de notification.",
+  "winget": "glzr-io.zebar",
+  "files": [
+    { "template": "settings.json", "target": "%USERPROFILE%\\.glzr\\zebar\\settings.json" },
+    { "dir": "pack", "target": "%USERPROFILE%\\.glzr\\zebar\\signalis-replika" }
+  ],
+  "autostart": { "shortcut": "Zebar", "exe": "zebar.exe", "fallback": "%ProgramFiles%\\glzr.io\\Zebar\\zebar.exe", "args": "startup" },
+  "stop": ["zebar"]
+}

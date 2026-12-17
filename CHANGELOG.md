@@ -1,0 +1,19 @@
+# Changelog
+
+Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/). Versions selon [SemVer](https://semver.org/lang/fr/).
+
+## Non publié
+
+## 0.1.0 · 2026-12-17
+
+### Ajouté
+
+- Direction artistique « Interface Replika » : palette, polices, motifs, planches de référence.
+- Jetons de thème centralisés (`theme/tokens.json`) et génération des configs (`build.ps1`).
+- Module `glazewm` : tuiles, angles vifs, bordure rouge sur la fenêtre active, un seul bureau.
+- Module `zebar` : barre avec carte d'identité, fenêtres en cases d'inventaire, horloge CRT, tracé ECG du CPU, RAM, batterie, zone de notification, mode économe sur batterie.
+- Module `fonts` : VT323, Silkscreen, IBM Plex Mono, Noto Sans JP.
+- Module `flowlauncher` : installation du lanceur.
+- Module `taskbar` : barre des tâches Windows en masquage automatique.
+- Scripts `install.ps1` (avec sauvegarde), `restore.ps1`, `preview.ps1`.
+- Documentation : architecture, DA, workflow, dépannage, règles pour assistants IA.

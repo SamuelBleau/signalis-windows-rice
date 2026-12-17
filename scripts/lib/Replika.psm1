@@ -54,8 +54,18 @@ function Get-ReplikaModules([string[]]$Only, [string[]]$Skip) {
     }
 }
 
+# Fichiers d'un module. Une entrée { "dir": "x", "target": "..." } couvre tout le dossier x.
 function Get-ModuleFiles($Module) {
-    if ($Module.Spec.PSObject.Properties['files']) { @($Module.Spec.files) } else { @() }
+    if (-not $Module.Spec.PSObject.Properties['files']) { return @() }
+    foreach ($entry in @($Module.Spec.files)) {
+        if ($entry.PSObject.Properties['dir']) {
+            $base = Join-Path $Module.Dir $entry.dir
+            foreach ($file in Get-ChildItem -LiteralPath $base -Recurse -File) {
+                $rel = $file.FullName.Substring($base.Length).TrimStart('\', '/')
+                [pscustomobject]@{ template = (Join-Path $entry.dir $rel); target = (Join-Path $entry.target $rel) }
+            }
+        } else { $entry }
+    }
 }
 
 # Génère dist\<module>\<fichier> à partir des modèles.

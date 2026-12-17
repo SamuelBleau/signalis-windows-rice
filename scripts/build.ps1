@@ -2,7 +2,7 @@
 <#
   Génère les configs finales dans dist\ à partir de theme\tokens.json et des modèles de modules\.
   Exemple : .\scripts\build.ps1            (tous les modules actifs)
-            .\scripts\build.ps1 -Only yasb
+            .\scripts\build.ps1 -Only zebar
 #>
 param([string[]]$Only, [string[]]$Skip)
 $ErrorActionPreference = 'Stop'

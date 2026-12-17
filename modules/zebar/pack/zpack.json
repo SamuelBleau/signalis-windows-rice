@@ -1,0 +1,38 @@
+{
+  "$schema": "https://github.com/glzr-io/zebar/raw/v3.0.0/resources/zpack-schema.json",
+  "name": "signalis-replika",
+  "version": "0.1.0",
+  "description": "Barre « Interface Replika » inspirée de SIGNALIS.",
+  "tags": ["topbar", "glazewm"],
+  "previewImages": [],
+  "repositoryUrl": "",
+  "widgets": [
+    {
+      "name": "bar",
+      "htmlPath": "./bar.html",
+      "zOrder": "normal",
+      "shownInTaskbar": false,
+      "focused": false,
+      "resizable": false,
+      "transparent": false,
+      "includeFiles": ["*.html", "styles/*.css", "js/*.js", "js/components/*.js"],
+      "caching": {
+        "defaultDuration": 604800,
+        "rules": [{ "urlRegex": "esm\\.sh", "duration": 2592000 }]
+      },
+      "privileges": { "shellCommands": [] },
+      "presets": [
+        {
+          "name": "default",
+          "anchor": "top_left",
+          "offsetX": "0px",
+          "offsetY": "0px",
+          "width": "100%",
+          "height": "{{layout.bar_height}}px",
+          "monitorSelection": { "type": "primary" },
+          "dockToEdge": { "enabled": true, "edge": "top", "windowMargin": "0px" }
+        }
+      ]
+    }
+  ]
+}

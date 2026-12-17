@@ -5,7 +5,7 @@
 general:
   # Commands to run when the WM has started. This is useful for running a
   # script or launching another application.
-  # YASB démarre seul avec Windows (yasbc enable-autostart).
+  # La barre Zebar démarre seule avec Windows (raccourci de démarrage).
   startup_commands: []
 
   # Commands to run just before the WM is shutdown.
@@ -130,8 +130,8 @@ workspaces:
 window_rules:
   - commands: ['ignore']
     match:
-      # Ignore la barre YASB et le lanceur Flow Launcher.
-      - window_process: { equals: 'yasb' }
+      # Ignore la barre Zebar et le lanceur Flow Launcher.
+      - window_process: { equals: 'zebar' }
       - window_process: { equals: 'Flow.Launcher' }
 
       # Ignores picture-in-picture windows for browsers.

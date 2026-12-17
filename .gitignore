@@ -1,3 +1,4 @@
 dist/
-assets/private/
+assets/private/*
+!assets/private/.gitkeep
 *.psd

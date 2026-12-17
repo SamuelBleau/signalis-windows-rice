@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <title>Aperçu · barre Replika</title>
+    <!-- Remplace le vrai Zebar par une imitation pour travailler dans un navigateur. -->
+    <script type="importmap">
+      { "imports": { "https://esm.sh/zebar@3.3": "/modules/zebar/dev/mock-zebar.js" } }
+    </script>
+    <style>body { margin: 0; width: 1920px; }</style>
+  </head>
+  <body>
+    <script type="module">
+      // Charge la barre générée (dist/) sans dupliquer son HTML.
+      const base = '/dist/zebar/pack/';
+      const page = new DOMParser().parseFromString(await (await fetch(base + 'bar.html')).text(), 'text/html');
+      for (const link of page.querySelectorAll('link[rel=stylesheet]')) {
+        document.head.append(Object.assign(document.createElement('link'), { rel: 'stylesheet', href: base + link.getAttribute('href') }));
+      }
+      document.body.append(page.querySelector('main'));
+      await import(base + 'js/main.js');
+    </script>
+  </body>
+</html>
